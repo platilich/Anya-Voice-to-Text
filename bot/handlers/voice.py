@@ -105,13 +105,18 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
     # --- execution queue ---
     async with user_locks[user_id]:
+        temp_files = []
+
         try:
             if await not_enough_minutes(message, duration_voice_message):
                 return
 
 
             # --- sending reaction ---
+            logger.info("sending reaction")
             await message.react([ReactionTypeEmoji(emoji='❤️')])
+
+            logger.info("sending typing action")
             await bot.send_chat_action(chat_id=message.chat.id, action='typing')
 
 

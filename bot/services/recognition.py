@@ -2,7 +2,6 @@ from transcription.models import get_api_keys, get_selected_models
 from google import genai
 from bot.logger import logger
 from google.genai import errors
-import asyncio
 
 
 
@@ -27,10 +26,10 @@ async def recognize(path: str) :
             )
 
             # 1. Загружаем файл через Files API
-            audio_file = asyncio.run(client.aio.files.upload(file=path))
+            audio_file = await client.aio.files.upload(file=path)
 
             # 2. Вызываем interactions.create с правильной структурой словаря для файла
-            response = client.interactions.create(
+            response = await client.aio.interactions.create(
                 model=selected_model,
                 input=[
                     {
@@ -42,7 +41,8 @@ async def recognize(path: str) :
             )
 
             try:
-                client.files.delete(name=str(audio_file.name))
+                await client.aio.files.delete(name=str(audio_file.name))
+
 
             except Exception as e:
                 logger.info(f"couldn't delete file from google server: {e}")
