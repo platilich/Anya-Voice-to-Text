@@ -48,7 +48,7 @@ async def send_start_recognise(path: str):
     max_attempt = 3
 
 
-    for attempt in range(3, max_attempt + 1):
+    for attempt in range(1, max_attempt + 1):
         result = await recognize(path)
 
         code = result[0]
@@ -121,12 +121,10 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
 
-            path = None
 
             # --- download the file ---
             try:
-                path = await download_file(bot, message, file_obj)
-
+                temp_files = await download_file(bot, message, file_obj)
 
             except Exception as e:
                 await TelegramUser.add_seconds(user_id, duration_voice_message)
@@ -137,7 +135,12 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
             # --- calling the function to recognize audio. path to function recognize: bot/utils/audio_recogniation.py
-            code, result = await send_start_recognise(path)
+            if len(temp_files) > 1:
+                code, result = await send_start_recognise(temp_files[1])
+
+            else:
+                code, result = await send_start_recognise(temp_files[0])
+
 
             logger.info(result)
 
@@ -145,10 +148,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
             if code == 0:
                 logger.info(f'recognised: {result}')
 
-
                 count_words = len(result.split())
-
-
 
 
                 # --- increase statistic ---
@@ -228,5 +228,8 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
         finally:
-            if path:
-                remove_temp_files([path])
+            try:
+                remove_temp_files(temp_files)
+
+            except Exception as e:
+                logger.info(f"the user's temporary files could not be deleted: {e}")

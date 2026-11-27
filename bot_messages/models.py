@@ -210,12 +210,6 @@ class Buttons(BaseSingletonMessage):
     )
 
 
-    button_forward_title = models.TextField(
-        max_length=255,
-        default='✨ Share'
-    )
-
-
     def __str__(self):
         return 'ButtonSummarize'
 

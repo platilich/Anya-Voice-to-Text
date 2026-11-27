@@ -14,6 +14,8 @@ TEMP_DIR = Path(__file__).resolve().parents[2] / "temp"
 
 async def download_file(bot, message, file_obj):
     # --- for voice messages use .ogg, for video notes mp4 ---
+    temp_files = []
+
 
     ext = 'ogg' if message.voice else 'mp4'
     logger.info(f'downloading {ext} | {message.from_user.id}')
@@ -22,13 +24,12 @@ async def download_file(bot, message, file_obj):
         logger.info('creating directory...')
         TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
-
     except Exception as e:
         logger.error(f'directory already created: {e}')
 
 
     path = str(TEMP_DIR / f"{message.from_user.id}_{message.message_id}.{ext}")
-
+    temp_files.append(path)
 
     try:
         logger.info('downloading a file...')
@@ -36,10 +37,11 @@ async def download_file(bot, message, file_obj):
         await bot.download_file(str(file_info.file_path), destination=path)
 
         if ext == 'mp4':
-            path = await conver_to_ogg(path)
+            final_path = await conver_to_ogg(path)
+            temp_files.append(final_path)
 
 
-        return path
+        return temp_files
 
 
     except Exception as e:

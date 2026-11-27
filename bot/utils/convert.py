@@ -1,10 +1,10 @@
 from moviepy import VideoFileClip
 from bot.logger import  logger
-
+import asyncio
 
 async def conver_to_ogg(file_path):
     try:
-        video = VideoFileClip(file_path)
+        video = await asyncio.to_thread(VideoFileClip, file_path)
 
         new_path = file_path.replace('.mp4', '.ogg')
         video.audio.write_audiofile(new_path)
@@ -19,4 +19,4 @@ async def conver_to_ogg(file_path):
 
     except Exception as e:
         logger.error(f'an error occurred during conversion: {e}')
-        return False
+        raise

@@ -109,7 +109,7 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            response = ShopTexts.get_shop_text(key='failed_payment')
+            response = await ShopTexts.get_shop_text(key='failed_payment')
 
             await message.answer(str(response))
 
@@ -160,7 +160,7 @@ async def process_successful_payment(message: types.Message):
         logger.error(f'failed send thanks for plus: {e}')
 
 
-    logger.info('user bought subscribe')
+    logger.info(f'user ({user_id}) bought 180 seconds')
 
     await TelegramUser.add_seconds(user_id, seconds=180)
 

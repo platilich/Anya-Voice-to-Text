@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import html
 from aiogram.types import FSInputFile
 from cachetools import TTLCache
@@ -98,7 +98,7 @@ async def check_user(**kwargs):
 
     # --- if the user is new and arrived via a referral link ---
     if friend_id is not None and created:
-        logger.info(f"We issue: {user_id}, {friend_id} monthly subscriptions")
+        logger.info(f"issue: {user_id}, {friend_id} 180 seconds")
 
         await TelegramUser.increase_invited_users(friend_id)
 

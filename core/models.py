@@ -1,4 +1,3 @@
-from django.conf.locale import fa
 from django.db import models
 from solo.models import SingletonModel
 

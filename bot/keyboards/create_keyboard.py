@@ -17,9 +17,6 @@ async def keyboard_summarize():
         ]
     )
 
-    print(keyboard)
-
-
     return keyboard
 
 

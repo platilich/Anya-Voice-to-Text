@@ -31,7 +31,8 @@ async def make_text_shorter(text: str):
             ),
         )
 
-        response = client.models.generate_content(
+
+        response = await client.aio.models.generate_content(
             model=selected_model,
             contents=contents,
             config=generate_content_config,

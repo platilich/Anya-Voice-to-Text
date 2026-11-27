@@ -23,28 +23,6 @@ async def send_more_than_fifteen_minutes(message):
 
 
 
-async def send_minutes_ended(message):
-    user_id = message.from_user.id
-    name = message.from_user.first_name
-
-    logger.info(f'user {user_id} over limit')
-
-
-    # --- send message ---
-    text = await get_text(model=LimitMessages, key='limit')
-    response = text.replace('{name}', str(name))
-
-    keyboard = await keyboard_copy(f'https://t.me/anya_voice_to_text_bot?start={user_id}')
-
-    await message.answer(
-        text=response,
-        parse_mode='HTML',
-        reply_markup=keyboard
-    )
-
-
-
-
 async def failed_downloaded_file(message):
     text = await get_text(model=ErrorMessages, key='failed_downloading')
 
@@ -79,7 +57,7 @@ async def failed_message(message):
 
 
 
-# --- function for sending problem with Groq API keys message to admin ---
+# --- function for sending problem with Gemini API keys message to admin ---
 async def notify_admin_no_keys(bot):
     # --- extract admin id from .env ---
     admin_id = os.getenv("ADMIN_ID")
@@ -88,7 +66,7 @@ async def notify_admin_no_keys(bot):
     logger.info('an attempt to notify the admin that the API keys are missing')
 
 
-    # --- send message to inform admin about problem with Groq API keys ---
+    # --- send message to inform admin about problem with Gemini API keys ---
     text = await get_error_texts_during_transcription('admin_no_keys')
 
     if admin_id:
