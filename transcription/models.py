@@ -12,57 +12,60 @@ cache_text_transcription = TTLCache(maxsize=3, ttl=180)
 class TranscriptionMessageSettings(SingletonModel):
     new_attempt_recognise = models.TextField(
         max_length=500,
-        default='This voice message will be processed a little longer, please wait.',
-        verbose_name='A message that there will be another attempt to recognize it. If Gemini has issued a time limit'
+        default='🎧 Your voice message is taking a little longer to process. Thanks for your patience 💛',
+        verbose_name='Message shown when audio recognition will be retried after Gemini applies a temporary rate limit'
     )
 
 
     gemini_limits_ended = models.TextField(
         max_length=500,
-        default='Today we have run out of limits on our Google AI API account, come back tomorrow',
-        verbose_name='A message to the user about our limits from Gemini API'
+        default='🌙 We’ve reached today’s Google AI API limit. Please come back tomorrow 💛',
+        verbose_name = 'Message shown to users when the Gemini API limit has been reached'
     )
 
 
     gemini_limits_ended_for_admin = models.TextField(
         max_length=500,
-        default='The limits on our Gemini AI API account have ended...',
-        verbose_name='Message to the admin about Gemini API limits'
+        default='⚠️ We’ve reached the Gemini AI API limit for now. Please try again a little later 💛',
+        verbose_name = 'Message shown to the admin when the Gemini API limit has been reached'
+
     )
 
 
     service_unavailable = models.TextField(
         max_length=255,
-        default="😔 Oops, I can’t process audio right now. Please try again in a little while!",
-        verbose_name='Audio processing temporarily unavailable',
+        default="😔 <b>Audio processing isn’t available right now.</b><br>Please try again in a little while 💛",
+        verbose_name='Message shown when audio processing is temporarily unavailable'
+    )
 
+    service_unavailable_or_limits = models.TextField(
+        max_length=255,
+        default='<p>🌧️ Sorry, I can’t process your message right now.</p><p>Something went wrong, or we’ve reached the Gemini API limit. Please try again soon 💛</p>',
+        verbose_name='Message shown when an unexpected error occurs and its cause is unknown'
     )
 
 
     admin_no_keys = models.TextField(
         max_length=500,
         default=(
-            "⚠️ I can’t process requests right now—my Groq API keys are invalid, blocked, or out of quota.\n"
-            "👉 <i>Please add or update a key in the admin area so I can get back to work!</i>"
+            "⚠️ I can’t process requests right now—there may be an issue with the Gemini API keys, or the quota may have run out.\n"
+            "👉 <i>Please add or update a key in the admin area, and I’ll be ready to help again 💛</i>"
         ),
-        verbose_name='Groq API keys unavailable',
+        verbose_name='Message shown when Gemini API keys are unavailable'
     )
 
 
-
     class Meta:
-        verbose_name = "Transcription message Settings"
-        verbose_name_plural = 'Transcription message Settings'
+        verbose_name = "Transcription Message Setting"
+        verbose_name_plural = "Transcription Message Settings"
 
 
 
     def __str__(self):
-        return 'Transcription message Settings'
+        return 'Transcription Message Settings'
 
 
-
-
-async def get_api_texts_limitation(key: str):
+async def get_error_texts_during_transcription(key: str):
     # --- if the value is in the cache, we return it ---
     if key in cache_text_transcription:
         return cache_text_transcription[key]
@@ -78,19 +81,20 @@ async def get_api_texts_limitation(key: str):
 
 
 
+
 class SelectedModels(SingletonModel):
-    voice_processing_model = models.CharField(max_length=50, default='gemini-3.5-transcribe', verbose_name='Current a model for message recognition')
-    text_processing_model = models.CharField(max_length=50, default= 'gemini-3.1-flash-lite',verbose_name='Current a model for shortening text')
+    voice_processing_model = models.CharField(max_length=50, default='gemini-3.5-transcribe', verbose_name='Current model for audio transcription')
+    text_processing_model = models.CharField(max_length=50, default= 'gemini-3.1-flash-lite',verbose_name='Current model for shortening text')
 
 
 
     def __str__(self):
-        return 'Selected models for works'
+        return 'Selected models'
 
 
     class Meta:
-        verbose_name = 'Selected model'
-        verbose_name_plural = 'Selected models'
+        verbose_name = 'Selected Model'
+        verbose_name_plural = 'Selected Model'
 
 
 
@@ -113,7 +117,7 @@ async def get_selected_models(type_model: str):
 
 class GeminiAPI(models.Model):
     name = models.CharField(max_length=30, verbose_name='Key name')
-    api_key = models.CharField(max_length=255, verbose_name='Insert a spare API key (from groq.com)')
+    api_key = models.CharField(max_length=255, verbose_name='Insert a spare API key (from aistudio.google.com)')
 
 
 
@@ -122,7 +126,7 @@ class GeminiAPI(models.Model):
 
 
     class Meta:
-        verbose_name_plural = 'Groq API Keys'
+        verbose_name_plural = 'Gemini API Keys'
 
 
 

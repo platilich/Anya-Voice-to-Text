@@ -14,11 +14,11 @@ from bot.middlewares.permission_recognize import not_enough_minutes
 
 
 from bot.messages.rejection_messages import (failed_downloaded_file,
-                                         failed_message,
-                                         gemini_limits,
-                                         send_message_little_longer,
-                                         notify_admin
-                                    )
+                                            failed_message,
+                                            gemini_limits,
+                                            send_message_little_longer,
+                                            notify_admin_no_keys,
+                                            gemini_limits_or_failed                                    )
 
 from users.models import TelegramUser
 from collections import defaultdict
@@ -44,39 +44,45 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
 
 
 
-async def send_start_recognise(message, path):
-    for i in range(3):
+async def send_start_recognise(path: str):
+    max_attempt = 3
+
+
+    for attempt in range(3, max_attempt + 1):
         result = await recognize(path)
 
         code = result[0]
-        status = result[1]
+        result = result[1]
 
 
-        if status is not False:
-            return result[0]
+        if code == 0: # success
+            logger.info('successful recognized we increase code 0 and the result')
+            return code, result
 
 
-        if code == 429:
+        if code == 404: # not found keys
+            logger.error('error, there is not a single key we return code 404 and None')
+            return code, None
+
+
+        if code == 429: # gemini account limits
             logger.warning("The limits on our Gemini AI API account have ended")
-            await gemini_limits(message)
-            break
+            return code, None
 
 
-        if code in (500, 503, 504):
-            logger.warning(f"Временная ошибка сервиса: {code}")
 
-            if i == 0:
-                await send_message_little_longer(message)
-
-
-            if i == 2:
-                await failed_message(message)
-                await notify_admin(message)
-
-                break
+        if code in (500, 503, 504) and attempt < max_attempt: # temporary error
+            logger.warning(
+                f"gemini code: {code} temporary error"
+                f"repeat after 30 seconds, try {attempt + 1}/{max_attempt}"
+            )
+            await asyncio.sleep(30)
+            continue
 
 
-        await asyncio.sleep(10)
+
+    return None, None
+
 
 
 
@@ -121,31 +127,23 @@ async def handle_video_note(message: types.Message, bot: Bot):
             try:
                 path = await download_file(bot, message, file_obj)
 
-            except:
-                pass
 
-            if path is None:
-                try:
-                    await failed_downloaded_file(message)
-
-                except Exception as e:
-                    logger.error(f'failed to reply to user: {e}')
-
-
-
+            except Exception as e:
                 await TelegramUser.add_seconds(user_id, duration_voice_message)
-
+                await failed_downloaded_file(message)
+                logger.critical(f'failed to reply to user: {e}')
                 return
 
 
+
             # --- calling the function to recognize audio. path to function recognize: bot/utils/audio_recogniation.py
+            code, result = await send_start_recognise(path)
 
-            result = str(await send_start_recognise(message, path))
+            logger.info(result)
 
-
-            if result:
+            # --- if success ---
+            if code == 0:
                 logger.info(f'recognised: {result}')
-
 
 
                 count_words = len(result.split())
@@ -159,14 +157,14 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
                 if count_words > 4096:
                     with open('anya-voice-to-text', 'w+') as file:
-                        file.write(result)
+                        file.write(str(result))
                         file.close()
 
 
                     # --- create a file object ---
                     file_to_send = FSInputFile(path="anya-voice-to-text")
 
-                    await bot.send_document(chat_id=message.chat.id, document=file_to_send)
+                    await message.bot.send_document(chat_id=message.chat.id, document=file_to_send)
 
                     return
 
@@ -176,7 +174,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
                     keyboard = await keyboard_summarize()
 
                     await message.reply(
-                        text=f'<blockquote>{html.escape(result)}</blockquote>',
+                        text=f'<blockquote>{html.escape(str(result))}</blockquote>',
                         disable_web_page_preview=True,
                         parse_mode='HTML',
                         reply_markup=keyboard
@@ -185,13 +183,36 @@ async def handle_video_note(message: types.Message, bot: Bot):
                     return
 
 
-
-
                 await message.reply(
-                    text=f'<blockquote>{html.escape(result)}</blockquote>',
+                    text=f'<blockquote>{html.escape(str(result))}</blockquote>',
                     disable_web_page_preview=True,
                     parse_mode='HTML'
                 )
+
+
+            # --- not found keys ---
+            elif code == 404:
+                logger.error('error, there is not a single key we return code 404 and None')
+                await failed_message(message)
+                await notify_admin_no_keys(bot)
+
+
+            # --- gemini account limits ---
+            elif code == 429:
+                await send_message_little_longer(message)
+
+
+            # --- temporary error ---
+            elif code in (500, 503, 504):
+                logger.info('we write about our limits in gemini api')
+                await gemini_limits(message)
+
+
+
+            # --- if the function returned None everywhere in case none of ---
+            # --- the options and butts ran out and we were never able to recognize anything ---
+            else:
+                await gemini_limits_or_failed(message)
 
 
 

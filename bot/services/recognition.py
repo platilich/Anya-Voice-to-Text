@@ -5,9 +5,16 @@ from google.genai import errors
 
 
 
-async def recognize(path: str):
+async def recognize(path: str) :
     keys = await get_api_keys()
     selected_model = await get_selected_models('voice')
+
+    last_error_code = None
+
+    if keys is None:
+        logger.info('возраещаем везде None')
+        return [404, None]
+
 
 
     for key in keys:
@@ -42,15 +49,20 @@ async def recognize(path: str):
 
             response = str(response.output_text)
 
-            return [response, True]
+            last_error_code = 0
+            return [0, response]
 
 
         except errors.APIError as e:
             logger.error(f"error: {e}")
+            last_error_code = e.code
+            continue
 
-            return [e.code, False]
 
 
         except Exception as e:
             logger.error(f'error: {e}')
-            return [None, False]
+            continue
+
+
+    return [last_error_code, None]
