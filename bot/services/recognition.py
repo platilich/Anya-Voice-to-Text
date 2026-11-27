@@ -26,10 +26,10 @@ async def recognize(path: str) :
             )
 
             # 1. Загружаем файл через Files API
-            audio_file = await client.aio.files.upload(file=path)
+            audio_file = client.files.upload(file=path)
 
             # 2. Вызываем interactions.create с правильной структурой словаря для файла
-            response = await client.aio.interactions.create(
+            response = client.interactions.create(
                 model=selected_model,
                 input=[
                     {
@@ -41,7 +41,7 @@ async def recognize(path: str) :
             )
 
             try:
-                await client.aio.files.delete(name=str(audio_file.name))
+                client.files.delete(name=str(audio_file.name))
 
 
             except Exception as e:
