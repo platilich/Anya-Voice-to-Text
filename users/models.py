@@ -10,7 +10,6 @@ class TelegramUser(models.Model):
     nickname = models.CharField(max_length=255, blank=True, null=True, verbose_name='Nickname')
     count_recognise = models.PositiveIntegerField(default=0, verbose_name='Number of recognise voice messages into text')
     seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
-    balance_free_added = models.DateTimeField(null=True, verbose_name='Balance ended')
     count_invited = models.IntegerField(default=0, verbose_name='Count of invited user')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
     is_banned = models.BooleanField(default=False, verbose_name='Banned')

@@ -25,10 +25,8 @@ async def recognize(path: str) :
                 http_options={"api_version": "v1beta"}
             )
 
-            # 1. Загружаем файл через Files API
             audio_file = client.files.upload(file=path)
 
-            # 2. Вызываем interactions.create с правильной структурой словаря для файла
             response = client.interactions.create(
                 model=selected_model,
                 input=[

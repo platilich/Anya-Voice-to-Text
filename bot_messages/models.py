@@ -91,6 +91,9 @@ class StartMessageSettings(BaseSingletonMessage):
 
 
 
+
+
+
 class ProfileMessages(BaseSingletonMessage):
     """Texts for user profile header and stats"""
 
@@ -234,6 +237,27 @@ class ErrorMessages(BaseSingletonMessage):
 
     def __str__(self):
         return 'Error Texts'
+
+
+
+
+
+class PrivacyMessages(BaseSingletonMessage):
+    about_privacy = models.TextField(
+        max_length=500,
+        default=(
+            '<b>Privacy</b>\n'
+            'Voice and video messages are processed for speech recognition.\n'
+            'Audio data is sent to the Gemini API for processing.\n\n'
+            '<b>Data we store:</b> user ID, name, username, recognition count, '
+            'seconds balance, number of invited users, account creation date, '
+            'and ban status.\n\n'
+            'Voice and video messages are not stored on our server; they are '
+            'deleted after processing.\n\n'
+            'Google’s processing of data is governed by Google’s Privacy Policy.'
+        ),
+    verbose_name='About the privacy of the bot, what data we store, etc'
+    )
 
 
 

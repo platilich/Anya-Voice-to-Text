@@ -1,4 +1,4 @@
-from bot.handlers import start, profile, donate, voice, callback, shop
+from bot.handlers import start, profile, donate, voice, callback, shop, privacy
 
 
 def register_all_handlers(dp):
@@ -8,6 +8,7 @@ def register_all_handlers(dp):
     dp.include_router(donate.router)
     dp.include_router(callback.router)
     dp.include_router(shop.router)
+    dp.include_router(privacy.router)
 
 
 
@@ -19,5 +20,6 @@ __all__ = [
     "voice",
     "donate",
     'callback',
-    'shop'
+    'shop',
+    'privacy'
 ]
