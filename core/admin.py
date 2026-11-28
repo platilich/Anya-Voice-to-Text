@@ -1,7 +1,7 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
 
-from .models import Protection
+from .models import Protection, BannedUsers
 
 
 
@@ -15,3 +15,7 @@ class NativeSingletonAdmin(SingletonModelAdmin):
 @admin.register(Protection)
 class Protection(NativeSingletonAdmin):
     pass
+
+
+
+admin.site.register(BannedUsers)

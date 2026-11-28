@@ -1,8 +1,9 @@
 from django.db import models
+from django.db.models import F
 from solo.models import SingletonModel
 from cachetools import TTLCache
 
-
+from users.models import TelegramUser
 
 
 cache_text = TTLCache(maxsize=3, ttl=180)
@@ -11,6 +12,62 @@ cache_price = TTLCache(maxsize=1, ttl=180)
 
 
 # Create your models here.
+class UserSecondsBalance(models.Model):
+    user_id = models.OneToOneField(TelegramUser, verbose_name='ID', on_delete=models.CASCADE)
+    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
+
+
+
+    class Meta:
+        verbose_name = 'User balances'
+        verbose_name_plural = 'User balances'
+
+
+
+    def __str__(self):
+        return f'{self.user_id}'
+
+
+
+
+
+async def spend_seconds(user_id: int, seconds: int):
+    data = await UserSecondsBalance.objects.filter(user_id=user_id).aget()
+
+    if data.seconds_balance - seconds < 0:
+        return
+
+    await UserSecondsBalance.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') - seconds)
+
+
+
+async def add_seconds(user_id: int, seconds: int):
+    await UserSecondsBalance.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') + seconds)
+
+
+
+async def not_enough_seconds(user_id: int, seconds: int):
+    data = await UserSecondsBalance.objects.filter(user_id=user_id).aget()
+
+    if data.seconds_balance - seconds >= 0:
+        return False
+
+    return True
+
+
+
+async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
+    user = await TelegramUser.objects.aget(pk=user_id)
+
+    balance, created = await UserSecondsBalance.objects.filter(user_id=user_id).aget_or_create(user_id=user, defaults={"seconds_balance": 180})
+    return balance.seconds_balance
+
+
+
+
+
+
+
 class ShopTexts(SingletonModel):
     # texts for invoicing and successful payments
     invoice_title = models.TextField(
@@ -65,28 +122,21 @@ class ShopTexts(SingletonModel):
 
 
 
-    @classmethod
-    async def get_shop_text(cls, key):
-        # --- if the value is in the cache, we return it ---
-        if key in cache_text:
-            return cache_text[key]
-
-        # --- getting a new value from the database ---
-        result, created = await cls.objects.aget_or_create(
-            pk=1,
-            defaults={
-                "invoice_title": "Buy minute package",
-                "invoice_description": "Buy a minute package in Ani, 3 minutes, for 7 days",
-                "success_bought": "✨ {name}, thank you very much for your purchase! ❤️",
-            },
-        )
-
-        # --- cached to reduce database load ---
-        cache_text[key] = getattr(result, key)
-
-
+async def get_shop_text(key):
+    # --- if the value is in the cache, we return it ---
+    if key in cache_text:
         return cache_text[key]
 
+
+    # --- getting a new value from the database ---
+    result, created = await ShopTexts.objects.aget_or_create()
+
+
+    # --- cached to reduce database load ---
+    cache_text[key] = getattr(result, key)
+
+
+    return cache_text[key]
 
 
 
@@ -110,21 +160,20 @@ class ShopMinutePrice(SingletonModel):
 
 
 
-    @classmethod
-    async def get_minute_price_per_minute(cls):
-        # --- if the value is in the cache, we return it ---
-        if "price" in cache_price:
-            return cache_price["price"]
+async def get_minute_price_per_minute():
+    # --- if the value is in the cache, we return it ---
+    if "price" in cache_price:
+        return cache_price["price"]
 
-        # --- getting a new value from the database ---
-        result, created = await cls.objects.aget_or_create(
-            defaults={'price': 1}
-        )
+    # --- getting a new value from the database ---
+    result, created = await ShopMinutePrice.objects.aget_or_create(
+        defaults={'price': 1}
+    )
 
-        # --- cached to reduce database load ---
-        cache_price["price"] = result.price
+    # --- cached to reduce database load ---
+    cache_price["price"] = result.price
 
-        return result.price
+    return result.price
 
 
 
@@ -145,11 +194,15 @@ class ShopStatus(SingletonModel):
 
 
 
-    @classmethod
-    async def shop_not_work(cls):
-        # --- getting a new value from the database ---
-        result, created = await cls.objects.aget_or_create(
-            defaults={'shop_turn_off': False}
-        )
+async def shop_not_work():
+    # --- getting a new value from the database ---
+    result, created = await ShopStatus.objects.aget_or_create(
+        defaults={'shop_turn_off': False}
+    )
 
-        return result.shop_turn_off
+    return result.shop_turn_off
+
+
+
+async def delete_data_in_shop(user_id):
+    await UserSecondsBalance.objects.filter(user_id=user_id).adelete()

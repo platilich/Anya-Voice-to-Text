@@ -213,6 +213,19 @@ class Buttons(BaseSingletonMessage):
     )
 
 
+
+    button_cancel = models.TextField(
+        max_length=255,
+        default='✅ Cancel'
+    )
+
+
+    button_delete = models.TextField(
+        max_length=255,
+        default='💔 Delete'
+    )
+
+
     def __str__(self):
         return 'ButtonSummarize'
 
@@ -226,7 +239,6 @@ class ErrorMessages(BaseSingletonMessage):
         default='There was some error downloading the file.\nPlease send the voice message again.',
         verbose_name='Message if the file was downloaded unsuccessfully'
     )
-
 
 
     class Meta:
@@ -257,6 +269,20 @@ class PrivacyMessages(BaseSingletonMessage):
             'Google’s processing of data is governed by Google’s Privacy Policy.'
         ),
     verbose_name='About the privacy of the bot, what data we store, etc'
+    )
+
+
+    deleting_account = models.TextField(
+        max_length=500,
+        default='💔 Are you sure? What do you want to <b>delete your account</b>?',
+        verbose_name='Text for the message deleting the account'
+
+    )
+
+    deleted_account = models.TextField(
+        max_length=500,
+        default='{name}, bye! Thanks for being with me...\n<b>All data about you has been deleted.</b>\nIf you change your mind, come back!',
+        verbose_name='Message when deleting an account'
     )
 
 

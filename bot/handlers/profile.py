@@ -26,7 +26,7 @@ async def profile(message: types.Message):
 
 
     # --- the function for updating user data will also return True if the user is banned ---
-    if await check_user(message=message):
+    if await check_user(message=message) == 'bad':
         return
 
 

@@ -1,14 +1,14 @@
 from datetime import datetime, timezone
-import html
-from aiogram.types import FSInputFile
 from cachetools import TTLCache
-from pathlib import Path
 
 from bot.logger import logger
 
-from users.models import TelegramUser
-from core.models import Protection
-from reference_links.models import get_texts_for_reference, get_count_minutes
+
+
+from core.models import change_status_banned, get_rest_time, user_banned
+from users.models import save_or_update_user
+from reference_links.models import already_was_invited, get_count_minutes, increase_invited_users
+from shop.models import add_seconds
 
 
 
@@ -16,9 +16,11 @@ rate_limit_cache = TTLCache(maxsize=100, ttl=180)
 pro_status = TTLCache(maxsize=1, ttl=180)
 
 
+
+
 async def anti_bot(user_id, is_bot):
     if is_bot:
-        await TelegramUser.change_status_banned(user_id, is_banned=True)
+        await change_status_banned(user_id, is_banned=True)
         return True
 
     else:
@@ -28,7 +30,7 @@ async def anti_bot(user_id, is_bot):
 
 
 async def anti_flood(user_id):
-    rest_seconds = await Protection.get_rest_time()
+    rest_seconds = await get_rest_time()
     now = datetime.now(timezone.utc)
     last_message_time = rate_limit_cache.get(user_id)
 
@@ -62,7 +64,7 @@ async def check_user(**kwargs):
     message = kwargs.get('message')
 
     user_id = int(message.from_user.id)
-    friend_id = parse_referrer_id(kwargs.get('friend_id'), user_id)
+    owner_url_user_id = parse_referrer_id(kwargs.get('owner_url_user_id'), user_id)
     name = message.from_user.first_name
     nickname = message.from_user.username
     is_bot = message.from_user.is_bot
@@ -74,14 +76,12 @@ async def check_user(**kwargs):
         return 'bad'
 
 
+    user, created = await save_or_update_user(user_id, name, nickname)
 
-    user, created = await TelegramUser.save_or_update_user(user_id, name, nickname)
-
-
-
-    if user.is_banned:
+    if await user_banned(user, user_id):
         logger.info(f'user {user_id} banned, skip')
         return 'bad'
+
 
 
     if not created:
@@ -96,50 +96,31 @@ async def check_user(**kwargs):
             await user.asave(update_fields=changed_fields)
 
 
+
     # --- if the user is new and arrived via a referral link ---
-    if friend_id is not None and created:
-        logger.info(f"issue: {user_id}, {friend_id} 180 seconds")
+    if owner_url_user_id is not None and created:
+        if await already_was_invited(user_id, owner_url_user_id):
+            return 'old'
 
-        await TelegramUser.increase_invited_users(friend_id)
 
+        logger.info(f"issue: {user_id}, {owner_url_user_id} 180 seconds")
+
+
+        await increase_invited_users(owner_url_user_id)
 
 
         # --- add seconds new user, and friend which invited
-
         seconds_for_user = await get_count_minutes('count_minutes_new_user')
         seconds_for_owner = await get_count_minutes('count_minutes_for_owner_link')
 
 
 
-
-        await TelegramUser.add_seconds(user_id, seconds=int(seconds_for_user))
-        await TelegramUser.add_seconds(friend_id, seconds=int(seconds_for_owner))
-
-
-
-        # --- sending a messages to friend_id---
-        project_root = Path(__file__).resolve().parent.parent
-        screen_file = project_root / "screens" / "free_minutes.jpeg"
-        photo = FSInputFile(screen_file)
-
-
-        # 2. your friend followed the link! Here are 3 minutes for you!
-        for_owner_url = await get_texts_for_reference(key='ref_link_success_owner')
-
-        response = for_owner_url.replace('{name}', html.escape(name))
-
-
-
-
-        await message.bot.send_photo(
-            chat_id=friend_id,
-            photo=photo,
-            caption=response,
-            parse_mode='HTML'
-        )
+        await add_seconds(user_id, seconds=int(seconds_for_user))
+        await add_seconds(owner_url_user_id, seconds=int(seconds_for_owner))
 
 
         return 'new'
 
 
-    return False
+
+    return 'old'

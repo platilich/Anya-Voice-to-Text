@@ -8,16 +8,14 @@ from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop
 
 
-
-from shop.models import ShopTexts, ShopStatus, ShopMinutePrice
+from shop.models import shop_not_work, get_shop_text, get_minute_price_per_minute, add_seconds
 
 
 import html
-
-
 from pathlib import Path
 
-from users.models import TelegramUser
+
+
 
 router = Router(name='command_shop')
 
@@ -27,11 +25,11 @@ router = Router(name='command_shop')
 async def shop(message: types.Message):
     logger.info('command /shop')
 
-    if await check_user(message=message):
+    if await check_user(message=message) == 'bad':
         return
 
 
-    if await ShopStatus.shop_not_work():
+    if await shop_not_work():
         return
 
 
@@ -40,12 +38,12 @@ async def shop(message: types.Message):
 
 
     # --- getting texts from models ---
-    text_title = await ShopTexts.get_shop_text(key='invoice_title')
-    text_description = await ShopTexts.get_shop_text(key='invoice_description')
+    text_title = await get_shop_text(key='invoice_title')
+    text_description = await get_shop_text(key='invoice_description')
 
 
     # --- getting the current subscription price ---
-    price_per_one_minute = await ShopMinutePrice.get_minute_price_per_minute()
+    price_per_one_minute = await get_minute_price_per_minute()
 
     current_price = price_per_one_minute * 3
 
@@ -95,7 +93,7 @@ async def process_successful_payment(message: types.Message):
 
 
 
-    price_now = await ShopMinutePrice.get_minute_price_per_minute() * 3
+    price_now = await get_minute_price_per_minute() * 3
     paid = int(payment_info.total_amount)
 
 
@@ -109,7 +107,7 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            response = await ShopTexts.get_shop_text(key='failed_payment')
+            response = await get_shop_text(key='failed_payment')
 
             await message.answer(str(response))
 
@@ -135,7 +133,7 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            text = await ShopTexts.get_shop_text(key='refund_payment')
+            text = await get_shop_text(key='refund_payment')
             await message.answer(text)
 
 
@@ -151,7 +149,7 @@ async def process_successful_payment(message: types.Message):
 
     # --- sending thanks for the purchase ---
     try:
-        text = await ShopTexts.get_shop_text(key='success_bought')
+        text = await get_shop_text(key='success_bought')
         response = text.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
         await message.answer(response)
 
@@ -162,6 +160,6 @@ async def process_successful_payment(message: types.Message):
 
     logger.info(f'user ({user_id}) bought 180 seconds')
 
-    await TelegramUser.add_seconds(user_id, seconds=180)
+    await add_seconds(user_id, seconds=180)
 
     logger.info('add 180 seconds')

@@ -6,28 +6,35 @@ from bot_messages.models import (
     get_text,
 )
 
-from users.models import TelegramUser
+
+from users.models import get_statistic
+from shop.models import get_usage_for_profile
 
 
 async def profile_message(user_id: int, name: str) -> str:
-    # 1. Получаем данные из БД
-    all_time_recognised = await TelegramUser.get_statistic(user_id=user_id)
-    left_seconds = await TelegramUser.get_usage_for_profile(user_id=user_id)
+    # --- getting data from bd ---
+    all_time_recognised = await get_statistic(user_id=user_id)
+    left_seconds = await get_usage_for_profile(user_id=user_id)
 
     minutes, seconds = divmod(max(0, int(left_seconds)), 60)
 
-    # 2. Формируем заголовок (с экранированием HTML)
+
+    # --- form header block ---
     profile_header = await get_text(ProfileMessages, 'header')
-    profile_header = profile_header.replace('{name}', html.escape(name or "Пользователь"))
+    profile_header = profile_header.replace('{name}', html.escape(name or "user"))
 
 
-    # 3. Формируем статистику (приводим число к str)
+    # --- form statistic block ---
     profile_statistic = await get_text(ProfileMessages, 'statistic')
     profile_statistic = profile_statistic.replace('{recognised}', str(all_time_recognised))
 
+
+    # --- left seconds block ---
     minutes_left_today = await get_text(ProfileMessages, key='left_seconds')
     minutes_left_today = minutes_left_today.replace('{left_seconds}', f'{minutes}:{seconds:02d} minutes')
 
+
+    # --- limits block ---
     about_limits = await get_text(ProfileMessages, key='about_limits')
     suggest = await get_text(ProfileMessages, key='text_suggest_invite_friend')
 

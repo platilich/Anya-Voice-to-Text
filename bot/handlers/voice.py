@@ -20,12 +20,11 @@ from bot.messages.rejection_messages import (failed_downloaded_file,
                                             notify_admin_no_keys,
                                             gemini_limits_or_failed                                    )
 
-from users.models import TelegramUser
+from users.models import increase_count_recognise
 from collections import defaultdict
 
 
-
-
+from shop.models import spend_seconds, add_seconds
 
 router = Router(name='handler_video')
 
@@ -98,7 +97,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
     logger.info('got a audio/video_note')
 
 
-    if await check_user(message=message, duration_voice_message=duration_voice_message):
+    if await check_user(message=message, duration_voice_message=duration_voice_message) == 'bad':
         return
 
 
@@ -122,7 +121,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
             # --- increasing the time used for the limits ---
-            await TelegramUser.spend_seconds(user_id, duration_voice_message)
+            await spend_seconds(user_id, duration_voice_message)
 
 
 
@@ -132,7 +131,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
                 temp_files = await download_file(bot, message, file_obj)
 
             except Exception as e:
-                await TelegramUser.add_seconds(user_id, duration_voice_message)
+                await add_seconds(user_id, duration_voice_message)
                 await failed_downloaded_file(message)
                 logger.critical(f'failed to reply to user: {e}')
                 return
@@ -157,7 +156,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
                 # --- increase statistic ---
-                await TelegramUser.increase_count_recognise(user_id)
+                await increase_count_recognise(user_id)
 
 
                 if count_words > 4096:
@@ -225,7 +224,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
             logger.critical(f'failed process voice: {e}')
 
             # --- reduce used seconds ---
-            await TelegramUser.add_seconds(user_id, duration_voice_message)
+            await add_seconds(user_id, duration_voice_message)
 
 
             await failed_message(message)

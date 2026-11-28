@@ -2,23 +2,21 @@ from aiogram import F, Router, types
 from aiogram.filters import Command
 from aiogram.types import FSInputFile, LabeledPrice
 
-
 from bot.keyboards.create_keyboard import keyboard_donate
 from bot.logger import logger
 
-
 from donations.models import DonationMessages, DonatePrice
-
 
 from pathlib import Path
 import html
+
+
 
 
 router = Router(name="command_donate")
 
 
 DONATION_PAYLOAD = "donate_1_star"
-
 
 
 @router.message(Command("donate"))

@@ -84,7 +84,7 @@ async def get_error_texts_during_transcription(key: str):
 
 class SelectedModels(SingletonModel):
     voice_processing_model = models.CharField(max_length=50, default='gemini-3.5-transcribe', verbose_name='Current model for audio transcription')
-    text_processing_model = models.CharField(max_length=50, default= 'gemini-3.1-flash-lite',verbose_name='Current model for shortening text')
+    text_processing_model = models.CharField(max_length=50, default= 'gemini-3.1-flash-lite', verbose_name='Current model for shortening text')
 
 
 

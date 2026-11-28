@@ -1,4 +1,4 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton, ReplyKeyboardMarkup
 from bot_messages.models import Buttons
 from bot_messages.models import get_text
 
@@ -70,6 +70,27 @@ async def keyboard_shop():
         inline_keyboard=[
             [pay],
             [terms],
+        ]
+    )
+
+
+    return keyboard
+
+
+
+
+async def keyboard_delete_account():
+    cancel_txt = await get_text(model=Buttons, key='button_cancel')
+    delete_txt = await get_text(model=Buttons, key='button_delete')
+
+
+    btn_cancel = InlineKeyboardButton(text=str(cancel_txt), callback_data='cancel')
+    btn_delete = InlineKeyboardButton(text=str(delete_txt), callback_data='delete')
+
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_delete, btn_cancel],
         ]
     )
 

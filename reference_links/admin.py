@@ -1,6 +1,6 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
-from .models import CountMinutes, TextsReferenceLinks
+from .models import CountMinutes, TextsReferenceLinks, InvitedBy
 from bot.logger import logger
 
 
@@ -26,3 +26,7 @@ class CountMinutes(NativeSingletonAdmin):
 @admin.register(TextsReferenceLinks)
 class TextReferenceLinks(NativeSingletonAdmin):
     pass
+
+
+
+admin.site.register(InvitedBy)

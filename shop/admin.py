@@ -1,7 +1,7 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
 from bot.logger import logger
-from .models import ShopTexts, ShopMinutePrice, ShopStatus
+from .models import ShopTexts, ShopMinutePrice, ShopStatus, UserSecondsBalance
 
 
 # Register your models here.
@@ -30,3 +30,6 @@ class ShopMinutePrice(NativeSingletonAdmin):
 @admin.register(ShopStatus)
 class ShopStatus(NativeSingletonAdmin):
     pass
+
+
+admin.site.register(UserSecondsBalance)
