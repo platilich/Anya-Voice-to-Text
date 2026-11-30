@@ -53,7 +53,8 @@ class BaseSingletonMessage(SingletonModel):
 
 
 class StartMessageSettings(BaseSingletonMessage):
-    # texts for /start command and welcome screen
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/privacy.jpeg', verbose_name='The image appears when using the /start command')
+
     start_text = models.TextField(
         default=(
             "👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n"
@@ -96,6 +97,8 @@ class StartMessageSettings(BaseSingletonMessage):
 
 class ProfileMessages(BaseSingletonMessage):
     """Texts for user profile header and stats"""
+
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/profile.jpeg', verbose_name='The image appears when using the /profile command')
 
     header = models.TextField(
         max_length=255,
@@ -145,6 +148,8 @@ class ProfileMessages(BaseSingletonMessage):
 
 class LimitMessages(BaseSingletonMessage):
     # texts for hourly limit refresh timers
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/limits.jpeg', verbose_name='The image appears when using the /limits command')
+
     limit = models.TextField(
         max_length=255,
         default=(

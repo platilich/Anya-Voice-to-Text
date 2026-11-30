@@ -22,9 +22,11 @@ from aiogram import Bot, Dispatcher
 from aiogram.types import FSInputFile
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from users.models import TelegramUser
+from users.models import get_all_users
+from shop.models import add_seconds
 from bot.handlers import register_all_handlers
 from bot.logger import logger
+from transcription.models import no_api_keys
 from broadcast_manage.models import get_time_broadcast, get_broadcast_text, broadcast_not_work
 
 
@@ -46,12 +48,14 @@ if not token:
 
 
 
+
+
 async def broadcast_limits_updated(bot):
     if await broadcast_not_work():
         return
 
 
-    users_id = await TelegramUser.get_all_users()
+    users_id = await get_all_users()
 
     time_updated = await get_broadcast_text()
 
@@ -63,7 +67,7 @@ async def broadcast_limits_updated(bot):
 
     for user_id in users_id:
         try:
-            await TelegramUser.add_seconds(user_id, seconds=180)
+            await add_seconds(user_id, seconds=180)
 
             await bot.send_photo(
                 chat_id=user_id,
@@ -81,6 +85,12 @@ async def broadcast_limits_updated(bot):
 
 
 async def main():
+    if await no_api_keys():
+        raise RuntimeError('You haven’t added any API keys. First, start the server, add the Gemini API key, '
+                           'and only then start the bot')
+
+
+
     bot = Bot(token=token)
     dp = Dispatcher()
 

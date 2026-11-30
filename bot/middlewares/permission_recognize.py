@@ -1,9 +1,7 @@
 # --- models ---
-from users.models import TelegramUser
-
 from bot.logger import logger
 from messages.rejection_messages import send_more_than_fifteen_minutes, send_message_not_enough_seconds
-
+from shop.models import not_enough_seconds
 
 # --- function that checks whether the message can be processed ---
 async def not_enough_minutes(message, duration_voice_message):
@@ -29,7 +27,7 @@ async def not_enough_minutes(message, duration_voice_message):
 
 
 
-    if await TelegramUser.not_enough_seconds(user_id, duration_voice_message):
+    if await not_enough_seconds(user_id, duration_voice_message):
         logger.info(f'not enough seconds, user: {user_id}')
         await send_message_not_enough_seconds(message)
         return True

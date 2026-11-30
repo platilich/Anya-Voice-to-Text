@@ -37,12 +37,17 @@ async def spend_seconds(user_id: int, seconds: int):
     if data.seconds_balance - seconds < 0:
         return
 
+
+    if seconds < 10:
+        seconds = 10
+
     await UserSecondsBalance.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') - seconds)
 
 
 
 async def add_seconds(user_id: int, seconds: int):
     await UserSecondsBalance.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') + seconds)
+
 
 
 
@@ -53,6 +58,7 @@ async def not_enough_seconds(user_id: int, seconds: int):
         return False
 
     return True
+
 
 
 
@@ -70,6 +76,8 @@ async def get_usage_for_profile(user_id: int): # --- for profile, formatted time
 
 class ShopTexts(SingletonModel):
     # texts for invoicing and successful payments
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/package_three_minutes.jpeg', verbose_name='The image appears when using the /shop command')
+
     invoice_title = models.TextField(
         max_length=255,
         default="Buy minute package",

@@ -39,7 +39,7 @@ async def already_was_invited(user_id, owner_url_user_id):
 
 
     invited_users.append(user_id)
-    await TelegramUser.objects.filter(user_id=user_id).aupdate(invited_users=invited_users)
+    await InvitedBy.objects.filter(user_id=user_id).aupdate(invited_users=invited_users)
     return False
 
 

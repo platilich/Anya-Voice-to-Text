@@ -1,6 +1,5 @@
 from django.contrib import admin
-from .models import ProfileMessages, LimitMessages, ErrorMessages, Buttons, PrivacyMessages
-
+from .models import StartMessageSettings, ProfileMessages, LimitMessages, ErrorMessages, Buttons, PrivacyMessages
 
 
 from solo.admin import SingletonModelAdmin
@@ -18,7 +17,7 @@ class NativeSingletonAdmin(SingletonModelAdmin):
 
 
 
-models = [ProfileMessages, LimitMessages,  ErrorMessages, Buttons, PrivacyMessages]
+models = [StartMessageSettings, ProfileMessages, LimitMessages,  ErrorMessages, Buttons, PrivacyMessages]
 
 
 

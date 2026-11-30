@@ -16,7 +16,7 @@ This guide shows how to run the bot and the Django admin on a Linux server.
 - Voice message / Video notes → text
 - The summarize button (if the voice message contains more than 50 words)
 - Limits + Plus (Telegram Stars)
-- Django admin (texts, stickers, Groq keys)
+- Django admin (texts, Gemini keys)
 
 ---
 
@@ -41,7 +41,7 @@ This guide shows how to run the bot and the Django admin on a Linux server.
 - SSH access
 - Python 3
 - Git
-- A free [Groq API](https://console.groq.com) key (for voice recognition)
+- A free [Gemini API](https://aistudio.google.com/apikey) key (for voice recognition)
 
 ---
 
@@ -186,11 +186,11 @@ Type username, email (can skip), password.
 
 1. Open admin in the browser (see Step 8 for the link)
 2. Log in with the user from Step 6
-3. Open **Groq API Keys**
-4. Add at least one key from [console.groq.com](https://console.groq.com)
+3. Open **Gemini API Keys**
+4. Add at least one key from [Google AI Studio](https://aistudio.google.com/apikey)
 5. Save
 
-! Without a Groq key, voice recognition will not work.
+! Without a Gemini API key, voice recognition will not work.
 
 You can also edit texts and stickers in admin later.
 
@@ -342,7 +342,7 @@ sudo systemctl restart anya-voice-to-text anya-django cloudflared
 |--------|-----|
 | Bot crashes | Run again: `makemigrations` → `migrate` → check `TOKEN` in `.env` |
 | Admin has no CSS | `python manage.py collectstatic --noinput` |
-| Voice does not work | Add Groq key in admin |
+| Voice does not work | Add Gemini API key in admin |
 | No admin URL | `sudo journalctl -u cloudflared -n 50 --no-pager` |
 | Service down | `sudo systemctl status name-of-service` |
 

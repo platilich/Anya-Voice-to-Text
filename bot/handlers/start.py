@@ -1,16 +1,14 @@
 from aiogram import Router, types
 from aiogram.filters import Command, CommandObject
-from aiogram.types import FSInputFile
 
 from bot_messages.models import StartMessageSettings, get_text
 from reference_links.models import get_texts_for_reference
 
-
 from bot.middlewares.filters import check_user
 from bot.logger import logger
+from bot.utils.uploader_img import get_image
 
 
-from pathlib import Path
 import html
 
 
@@ -41,6 +39,11 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
 
 
+    # --- uploading images --
+    instruction_image = await get_image("instruction.jpeg")
+    free_minutes = await get_image("free_minutes.jpeg")
+
+
     if status_user == 'new':
         logger.info('user is new and from ref link!')
 
@@ -50,32 +53,18 @@ async def cmd_start(message: types.Message, command: CommandObject):
         response = text.replace('{name}', html.escape(name))
 
 
-        # --- uploading image --
-        project_root = Path(__file__).resolve().parent.parent
-        screen_file = project_root / "screens" / "instruction.jpeg"
-        photo = FSInputFile(screen_file)
-
-
 
         try:
             logger.info('sending a message to user...')
             await message.answer_photo(
-                photo=photo,
+                photo=instruction_image,
                 caption=response,
-                parse_mode='HTML',
+                parse_mode='HTML'
             )
 
 
         except Exception as e:
             logger.info(f'failed send /start to {message.from_user.id}: {e}')
-
-
-
-        # --- sending a messages to friend_id ---
-        project_root = Path(__file__).resolve().parent.parent
-        screen_file = project_root / "screens" / "free_minutes.jpeg"
-        photo = FSInputFile(screen_file)
-
 
         # 2. your friend followed the link! Here are 3 minutes for you!
         for_owner_url = await get_texts_for_reference(key='ref_link_success_owner')
@@ -85,26 +74,22 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
         await message.bot.send_photo(
             chat_id=owner_url_user_id,
-            photo=photo,
+            photo=free_minutes,
             caption=response,
-            parse_mode='HTML'
+            parse_mode='HTML',
         )
-
-
 
         return
 
 
 
     if status_user == 'old':
+
+
         # --- path ---
         text = await get_text(StartMessageSettings, key='start_text')
 
         response = text.replace('{name}', html.escape(name))
-
-        project_root = Path(__file__).resolve().parent.parent
-        screen_file = project_root / "screens" / "instruction.jpeg"
-        photo = FSInputFile(screen_file)
 
 
 
@@ -112,10 +97,11 @@ async def cmd_start(message: types.Message, command: CommandObject):
             logger.info('sending a message to user...')
 
             await message.answer_photo(
-                photo=photo,
                 caption=response,
-                parse_mode='HTML',
+                photo=instruction_image,
+                parse_mode='HTML'
             )
+
 
 
         except Exception as e:

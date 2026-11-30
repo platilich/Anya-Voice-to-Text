@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 from cachetools import TTLCache
 from solo.models import SingletonModel
 
@@ -118,6 +119,8 @@ async def get_selected_models(type_model: str):
 class GeminiAPI(models.Model):
     name = models.CharField(max_length=30, verbose_name='Key name')
     api_key = models.CharField(max_length=255, verbose_name='Insert a spare API key (from aistudio.google.com)')
+    added_at = models.DateTimeField(auto_now_add=True)
+
 
 
 
@@ -141,3 +144,19 @@ async def get_api_keys():
 
     # --- returning the keys in the dictionary ---
     return keys
+
+
+
+async def no_api_keys():
+    keys = []
+
+
+    async for key in GeminiAPI.objects.all():
+        keys.append(key.api_key)
+
+
+    if len(keys) == 0:
+        return True
+
+
+    return False

@@ -1,9 +1,6 @@
 from aiogram import Router, types
 from aiogram.filters import Command
-from aiogram.types import FSInputFile
-
-
-from pathlib import Path
+from bot.utils.uploader_img import get_image
 
 
 from bot.middlewares.filters import check_user
@@ -39,9 +36,7 @@ async def profile(message: types.Message):
 
 
     # --- path ---
-    project_root = Path(__file__).resolve().parent.parent
-    screen_file = project_root / "screens" / "profile.jpeg"
-    photo = FSInputFile(screen_file)
+    photo = await get_image("profile.jpeg")
 
 
 

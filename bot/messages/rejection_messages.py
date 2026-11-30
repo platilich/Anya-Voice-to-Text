@@ -14,7 +14,11 @@ async def send_more_than_fifteen_minutes(message):
     try:
         text = await get_text(model=LimitMessages, key='too_long')
 
-        await message.answer(text)
+        await message.answer(
+            text=text,
+            parse_mode='HTML'
+
+        )
 
 
     except Exception as e:
@@ -52,7 +56,7 @@ async def failed_message(message):
 
     # --- send message about error ---
     text = await get_error_texts_during_transcription('service_unavailable')
-    await message.answer(text)
+    await message.answer(text=text, parse_mode='HTML')
 
 
 

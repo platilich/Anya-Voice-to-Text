@@ -1,13 +1,12 @@
 from aiogram import F, Router, types
 from aiogram.filters import Command
-from aiogram.types import FSInputFile, LabeledPrice
+from aiogram.types import LabeledPrice
 
 from bot.keyboards.create_keyboard import keyboard_donate
 from bot.logger import logger
 
 from donations.models import DonationMessages, DonatePrice
-
-from pathlib import Path
+from bot.utils.uploader_img import get_image
 import html
 
 
@@ -30,9 +29,7 @@ async def command_donate(message: types.Message):
 
     amount = await DonatePrice.get_donation_price()
 
-    project_root = Path(__file__).resolve().parent.parent
-    screen_file = project_root / "screens" / "donate.jpeg"
-    photo = FSInputFile(screen_file)
+    photo = await get_image("donate.jpeg")
 
 
 
@@ -73,9 +70,9 @@ async def process_successful_payment(message: types.Message):
     response = text.replace('{name}', html.escape(name))
 
 
-    project_root = Path(__file__).resolve().parent.parent
-    screen_file = project_root / "screens" / "success_donate.jpg"
-    photo = FSInputFile(screen_file)
+    photo = await get_image("success_donate.jpg")
+
+
 
 
 
