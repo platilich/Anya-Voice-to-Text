@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils import timezone
 from cachetools import TTLCache
 from solo.models import SingletonModel
 
@@ -10,6 +9,23 @@ cache_text_transcription = TTLCache(maxsize=3, ttl=180)
 
 
 # Create your models here.
+class Button(SingletonModel):
+    button_summarize_title = models.TextField(
+        max_length=255,
+        default='✨ Summarize',
+        verbose_name='The name of the summary button (shorten the text, for voice messages where there are > 50 words)'
+    )
+
+
+    class Meta:
+        verbose_name = 'Button Summarize'
+        verbose_name_plural = 'Button Summarize'
+
+    def __str__(self):
+        return 'Button Summarize'
+
+
+
 class TranscriptionMessageSettings(SingletonModel):
     new_attempt_recognise = models.TextField(
         max_length=500,
@@ -55,6 +71,14 @@ class TranscriptionMessageSettings(SingletonModel):
         verbose_name='Message shown when Gemini API keys are unavailable'
     )
 
+    # ERROR
+    failed_downloading = models.TextField(
+        max_length=255,
+        default='There was some error downloading the file.\nPlease send the voice message again.',
+        verbose_name='Message if the file was downloaded unsuccessfully'
+    )
+
+
 
     class Meta:
         verbose_name = "Transcription Message Setting"
@@ -78,6 +102,39 @@ async def get_error_texts_during_transcription(key: str):
     cache_text_transcription[key] = getattr(result, key)
 
     return cache_text_transcription[key]
+
+
+class LimitMessages(SingletonModel):
+    # texts for hourly limit refresh timers
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/limits.jpeg', verbose_name='The image appears when using the /limits command')
+
+    limit = models.TextField(
+        max_length=255,
+        default=(
+            "👋 Hey, {name}!\n"
+            "⏰ The limits will be updated at 9 UTC\n\n"
+            "⭐ Need more right now? Invite a friend who's new to the bot! click the button below and send it to a friend, let him click start.\n\n"
+            "✨ You'll get 6 minutes, and he'll get 3 minutes."
+        ),
+        verbose_name="Daily usage limit reached"
+    )
+
+
+    too_long = models.TextField(
+        max_length=255,
+        default="⌛ Oof, that’s a marathon! 🙈 My servers can’t handle >15 min. Keep it short, please? ✨",
+        verbose_name='A message telling you that the voice message is too long'
+    )
+
+
+    def __str__(self):
+        return 'Limit Texts'
+
+
+
+    class Meta:
+        verbose_name = 'Limit Text'
+        verbose_name_plural = 'Limit Texts'
 
 
 

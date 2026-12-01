@@ -1,6 +1,6 @@
 from django.contrib import admin
-from .models import TelegramUser
+from .models import TelegramBotUser
 
 
 # Register your models here.
-admin.site.register(TelegramUser)
+admin.site.register(TelegramBotUser)

@@ -6,7 +6,7 @@ from cachetools import TTLCache
 import math
 
 
-from users.models import TelegramUser
+from users.models import TelegramBotUser
 
 
 
@@ -57,7 +57,7 @@ async def get_rest_time():
 
 
 class BannedUsers(models.Model):
-    user_id = models.ForeignKey(TelegramUser, verbose_name='ID', on_delete=models.CASCADE)
+    user_id = models.ForeignKey(TelegramBotUser, verbose_name='ID', on_delete=models.CASCADE)
     is_banned = models.BooleanField(default=False, verbose_name='Is banned')
 
 

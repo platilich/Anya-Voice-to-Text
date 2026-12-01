@@ -10,6 +10,25 @@ cache_text = TTLCache(maxsize=3, ttl=180)
 
 
 
+class Button(SingletonModel):
+    button_gift_one_star = models.TextField(
+        max_length=255,
+        default="❤️ Gift 1 ⭐",
+        verbose_name='Gift btn'
+    )
+
+
+
+    class Meta:
+        verbose_name = 'Button gift 1 star'
+        verbose_name_plural = 'Button gift 1 star'
+
+
+    def __str__(self):
+        return 'Button gift 1 start'
+
+
+
 
 class DonationMessages(SingletonModel):
     # texts for invoicing and successful payments

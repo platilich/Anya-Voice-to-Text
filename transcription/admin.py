@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import GeminiAPI, SelectedModels, TranscriptionMessageSettings
+from .models import GeminiAPI, SelectedModels, TranscriptionMessageSettings, Button, LimitMessages
 from solo.admin import SingletonModelAdmin
 from bot.logger import logger
 
@@ -20,12 +20,8 @@ class NativeSingletonAdmin(SingletonModelAdmin):
 admin.site.register(GeminiAPI)
 
 
-@admin.register(SelectedModels)
-class SelectedModels(NativeSingletonAdmin):
-    pass
 
-
-
-@admin.register(TranscriptionMessageSettings)
-class TranscriptionErrors(NativeSingletonAdmin):
-    pass
+for i in [SelectedModels, TranscriptionMessageSettings, Button, LimitMessages]:
+    @admin.register(i)
+    class i(NativeSingletonAdmin):
+        pass

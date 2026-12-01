@@ -4,7 +4,7 @@ from django.db.models import F
 from solo.models import SingletonModel
 from cachetools import TTLCache
 
-from users.models import TelegramUser
+from users.models import TelegramBotUser
 
 
 
@@ -13,8 +13,49 @@ cache = TTLCache(maxsize=4, ttl=180)
 
 
 # Create your models here.
+class StartMessageSettings(SingletonModel):
+    image = models.ImageField(upload_to='bot/screens/', default='bot/screens/privacy.jpeg', verbose_name='The image appears when using the /start command')
+
+    start_text = models.TextField(
+        default=(
+            "👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n"
+            "🔊 Voice messages and 📽️ videos, turned into text.\n\n"
+            "✨ Send one my way!"
+        ),
+
+        verbose_name='Start Message Text'
+    )
+
+
+    start_text_invited_user = models.TextField(
+        default=(
+            "👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n"
+            "🔊 I’ll turn your voice messages into text;\n"
+            "📽️ and transcribe your Telegram videos.\n\n"
+            "🎁 You came through a friend’s link, so here are 3 bonus minutes!\n"
+            "⏱️ You now have <b>6 minutes</b> to use 💛\n\n"
+            "🚀 Send me a voice message or video, and I’ll get right on it! ✨"
+        ),
+
+        verbose_name='Start Message Text'
+    )
+
+
+
+    def __str__(self):
+        return 'Handler /start message settings'
+
+
+
+    class Meta:
+        verbose_name = 'Handler /start message settings'
+        verbose_name_plural = 'Handler /start message settings'
+
+
+
+
 class InvitedBy(models.Model):
-    user_id = models.OneToOneField(TelegramUser, verbose_name='ID', on_delete=models.CASCADE)
+    user_id = models.OneToOneField(TelegramBotUser, verbose_name='ID', on_delete=models.CASCADE)
     count_invited = models.IntegerField(default=0, verbose_name='Count of invited user')
     invited_users = models.JSONField(verbose_name="ID's invited users")
 

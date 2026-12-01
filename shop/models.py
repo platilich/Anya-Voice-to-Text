@@ -3,7 +3,7 @@ from django.db.models import F
 from solo.models import SingletonModel
 from cachetools import TTLCache
 
-from users.models import TelegramUser
+from users.models import TelegramBotUser
 
 
 cache_text = TTLCache(maxsize=3, ttl=180)
@@ -13,7 +13,7 @@ cache_price = TTLCache(maxsize=1, ttl=180)
 
 # Create your models here.
 class UserSecondsBalance(models.Model):
-    user_id = models.OneToOneField(TelegramUser, verbose_name='ID', on_delete=models.CASCADE)
+    user_id = models.OneToOneField(TelegramBotUser, verbose_name='ID', on_delete=models.CASCADE)
     seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
 
 
@@ -63,7 +63,7 @@ async def not_enough_seconds(user_id: int, seconds: int):
 
 
 async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
-    user = await TelegramUser.objects.aget(pk=user_id)
+    user = await TelegramBotUser.objects.aget(pk=user_id)
 
     balance, created = await UserSecondsBalance.objects.filter(user_id=user_id).aget_or_create(user_id=user, defaults={"seconds_balance": 180})
     return balance.seconds_balance
@@ -214,3 +214,25 @@ async def shop_not_work():
 
 async def delete_data_in_shop(user_id):
     await UserSecondsBalance.objects.filter(user_id=user_id).adelete()
+
+
+
+
+class Buttons(SingletonModel):
+    button_buy = models.TextField(
+        max_length=255,
+        default="❤️ Pay",
+        verbose_name='Button pay'
+    )
+
+
+    button_terms_title = models.TextField(
+        max_length=255,
+        default="📝 Terms",
+        verbose_name='Button terms'
+    )
+
+
+    class Meta:
+        verbose_name = 'Shop buttons'
+        verbose_name_plural = 'Shop buttons'
