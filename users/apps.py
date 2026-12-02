@@ -3,5 +3,6 @@ from django.apps import AppConfig
 
 class UsersConfig(AppConfig):
     name = 'users'
-    verbose_name = 'Account'
-    verbose_name_plural = 'Accounts'
+
+    verbose_name = 'User'
+    verbose_name_plural = 'Users'

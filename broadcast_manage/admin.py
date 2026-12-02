@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import BroadcastTexts, BroadcastTime, BroadcastStatus
+from .models import BroadcastTime, BroadcastStatus
 from bot.logger import logger
 from solo.admin import SingletonModelAdmin
 
@@ -19,11 +19,6 @@ class NativeSingletonAdmin(SingletonModelAdmin):
 
 @admin.register(BroadcastTime)
 class BroadcastTime(NativeSingletonAdmin):
-    pass
-
-
-@admin.register(BroadcastTexts)
-class BroadcastTexts(NativeSingletonAdmin):
     pass
 
 

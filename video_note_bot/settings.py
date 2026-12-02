@@ -81,14 +81,15 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+
     'users',
-    'core',
-    'bot_messages',
+    'bot_content',
     'broadcast_manage',
     'shop',
     'donations',
     'transcription',
-    'reference_links',
+    'bot_config',
+    'referrals',
 ]
 
 

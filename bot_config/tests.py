@@ -1,0 +1,51 @@
+from django.db import models
+from solo.models import SingletonModel
+
+# --- caching of data in RAM ---
+from cachetools import TTLCache
+import math
+
+
+
+# --- we store the data ---
+cache_antiflood = TTLCache(maxsize=1, ttl=180)
+cache_users_status = TTLCache(maxsize=math.inf, ttl=60)
+
+
+
+class Protection(SingletonModel):
+    rest_time = models.DecimalField(
+        max_digits=4,
+        decimal_places=1,
+        blank=True,
+        default=2.0,
+        verbose_name='Flood protection. The time of ignoring the user during spam. (Updated within 3 minutes)'
+    )
+
+
+    class Meta:
+        verbose_name = 'Protection'
+        verbose_name_plural = 'Protection'
+
+
+
+    def __str__(self):
+        return 'Protection'
+
+
+
+async def get_rest_time():
+    # --- if the value is in the cache, we return it ---
+    if "rest_time" in cache_antiflood:
+        return cache_antiflood["rest_time"]
+
+
+    # --- getting a new value from the database ---
+    result, created = await Protection.objects.aget_or_create(
+        defaults={'rest_time': 2.0}
+    )
+
+    # --- cached to reduce database load ---
+    cache_antiflood["rest_time"] = float(result.rest_time)
+
+    return float(result.rest_time)

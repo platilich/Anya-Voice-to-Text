@@ -3,13 +3,18 @@ from django.db.models import F
 from solo.models import SingletonModel
 
 
+
 # Create your models here.
 class TelegramBotUser(models.Model):
     user_id = models.BigIntegerField(unique=True, verbose_name='ID', primary_key=True)
     name = models.CharField(max_length=255, blank=True, verbose_name='Name')
     nickname = models.CharField(max_length=255, blank=True, null=True, verbose_name='Nickname')
 
+    is_banned = models.BooleanField(default=False, verbose_name='Is banned')
+
+    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
     count_recognise = models.PositiveIntegerField(default=0, verbose_name='Number of recognise voice messages into text')
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
 
 
@@ -19,6 +24,7 @@ class TelegramBotUser(models.Model):
 
     def __str__(self):
         return f"{self.name} {self.user_id}"
+
 
 
 
@@ -58,66 +64,60 @@ async def delete_account(user_id):
 
 
 
+async def change_status_banned(user_id: int, is_banned: bool):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(is_banned=is_banned)
 
 
 
-class AccountActionMessages(SingletonModel):
-    about_privacy = models.TextField(
-        max_length=500,
-        default=(
-            '<b>Privacy</b>\n'
-            'Voice and video messages are processed for speech recognition.\n'
-            'Audio data is sent to the Gemini API for processing.\n\n'
-            '<b>Data we store:</b> user ID, name, username, recognition count, '
-            'seconds balance, number of invited users, account creation date, '
-            'and ban status.\n\n'
-            'Voice and video messages are not stored on our server; they are '
-            'deleted after processing.\n\n'
-            'Google’s processing of data is governed by Google’s Privacy Policy.'
-        ),
-    verbose_name='About the privacy of the bot, what data we store, etc'
-    )
-
-
-    deleting_account = models.TextField(
-        max_length=500,
-        default='💔 Are you sure? What do you want to <b>delete your account</b>?',
-        verbose_name='Text for the message deleting the account'
-
-    )
-
-    deleted_account = models.TextField(
-        max_length=500,
-        default='{name}, bye! Thanks for being with me...\n<b>All data about you has been deleted.</b>\nIf you change your mind, come back!',
-        verbose_name='Message when deleting an account'
-    )
+async def user_banned(user, user_id: int):
+    if f'{user_id}_status' in TelegramBotUser:
+        return TelegramBotUser[f'{user_id}_status']
 
 
 
-    class Meta:
-        verbose_name = 'Account Actions Messages'
-        verbose_name_plural = 'Account Actions Messages'
+    banned_user, created = await TelegramBotUser.objects.aget_or_create(user_id=user, defaults={"is_banned": False}, )
 
 
-    def __str__(self):
-        return 'Account Actions Messages'
+    TelegramBotUser[f'{user_id}_status'] = banned_user.is_banned
+
+
+    return TelegramBotUser[f'{user_id}_status']
+
+
+
+async def spend_seconds(user_id: int, seconds: int):
+    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    if data.seconds_balance - seconds < 0:
+        return
+
+
+    if seconds < 10:
+        seconds = 10
+
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') - seconds)
+
+
+
+async def add_seconds(user_id: int, seconds: int):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') + seconds)
 
 
 
 
-class Buttons(SingletonModel):
-    button_cancel = models.TextField(
-        max_length=255,
-        default='✅ Cancel'
-    )
+async def not_enough_seconds(user_id: int, seconds: int):
+    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    if data.seconds_balance - seconds >= 0:
+        return False
+
+    return True
 
 
-    button_delete = models.TextField(
-        max_length=255,
-        default='💔 Delete'
-    )
 
 
-    class Meta:
-        verbose_name = 'Deleting account buttons'
-        verbose_name_plural = 'Deleting account buttons'
+async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
+    user = await TelegramBotUser.objects.aget(pk=user_id)
+
+    balance, created = await TelegramBotUser.objects.filter(user_id=user_id).aget_or_create(user_id=user, defaults={"seconds_balance": 180})
+    return balance.seconds_balance
