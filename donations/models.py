@@ -4,6 +4,7 @@ from solo.models import SingletonModel
 from users.models import TelegramBotUser
 
 
+
 # Create your models here.
 cache = TTLCache(maxsize=10, ttl=180)
 

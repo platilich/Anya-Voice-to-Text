@@ -26,6 +26,9 @@ from collections import defaultdict
 
 from users.models import spend_seconds, add_seconds
 
+
+
+
 router = Router(name='handler_video')
 
 

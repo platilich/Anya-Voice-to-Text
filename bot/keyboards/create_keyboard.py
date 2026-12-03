@@ -103,3 +103,30 @@ async def keyboard_delete_account():
 
 
     return keyboard
+
+
+
+
+# --- keyboard choice ---
+async def create_keyboard_choice():
+    btn_240p = InlineKeyboardButton(text='240p', callback_data='selection_240p')
+    btn_360p = InlineKeyboardButton(text='360p', callback_data='selection_360p')
+    btn_480p = InlineKeyboardButton(text='480p', callback_data='selection_480p')
+    btn_720p = InlineKeyboardButton(text='720p', callback_data='selection_720p')
+    btn_1080p = InlineKeyboardButton(text='1080p', callback_data='selection_1080p')
+    btn_4k = InlineKeyboardButton(text='4k', callback_data='selection_4k')
+    btn_mp3 = InlineKeyboardButton(text='mp3', callback_data='selection_mp3')
+
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_240p, btn_360p],
+            [btn_480p, btn_720p],
+            [btn_1080p, btn_4k],
+            [btn_mp3],
+
+        ]
+    )
+
+
+    return keyboard

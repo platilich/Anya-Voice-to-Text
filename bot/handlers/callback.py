@@ -1,12 +1,16 @@
+from email import message_from_binary_file
+
 from aiogram import Router, F
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, FSInputFile
 
 from bot_content.models import DeleteAccountContent, get_texts
 from users.models import delete_account
 from bot.services.cutback import make_text_shorter
 from bot.logger import logger
 import html
-
+import asyncio
+from bot.utils.download_vm import download_external
+from bot.handlers.url import pending_urls
 
 
 router = Router(name='callback')
@@ -77,3 +81,44 @@ async def handler_delete(callback: CallbackQuery):
         text=response,
         parse_mode='HTML'
     )
+
+
+
+@router.callback_query(F.data.startswith("selection_"))
+async def quality_selected(callback: CallbackQuery):
+    await callback.answer()
+
+
+    logger.info('got callback touch')
+
+
+    url = pending_urls.pop(callback.from_user.id, None)
+    height = callback.data.removeprefix("selection_").removesuffix("p")
+
+
+    logger.info(f'url of video: {url}')
+
+
+    #await callback.message.delete()  # удаляем сообщение с выбором качества
+    status = await callback.message.answer('--- downloading ---')
+
+    path = await asyncio.to_thread(download_external, url, height)
+
+
+    if path == 'error':
+        await status.edit_text('something went wrong')
+        return
+
+
+    if path == 'This quality is not available.':
+        await callback.answer("This quality is not available.")
+        await callback.message.answer('This quality is not available.')
+        return
+
+    #try:
+    await callback.message.answer_video(FSInputFile(path))
+        #await status.delete()
+
+
+    #finally:
+        #remove_temp_files(path)

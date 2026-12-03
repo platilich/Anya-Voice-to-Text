@@ -27,7 +27,7 @@ class StartContent(SingletonModel):
             "🚀 Send me a voice message or video, and I’ll get right on it! ✨"
         ),
 
-        verbose_name='Start Message Text'
+        verbose_name='Start message for new invited user'
     )
 
 
@@ -56,14 +56,14 @@ class ProfileMessages(SingletonModel):
     statistic = models.TextField(
         max_length=255,
         default="🎙️ Total items I’ve recognized for you: <b>{recognised}</b> ✨",
-        verbose_name='Recognized count recognised'
+        verbose_name='Recognized items count'
     )
 
 
     left_seconds = models.TextField(
         max_length=255,
         default='🕓 Balance: {left_seconds} seconds',
-        verbose_name='How much minutes used'
+        verbose_name='Balance left (seconds)'
     )
 
 
@@ -131,7 +131,7 @@ class PrivacyContent(SingletonModel):
 
 # --- texts for invoicing and successful payments ---
 class ShopTexts(SingletonModel):
-    image = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='The image appears when using the /shop command')
+    image = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='Image displayed in the command /shop')
 
     invoice_title = models.TextField(
         max_length=255,
@@ -149,7 +149,7 @@ class ShopTexts(SingletonModel):
     success_bought = models.TextField(
         max_length=255,
         default="✨ {name}, thank you very much for your purchase! ❤️",
-        verbose_name="Success Purchase Message ({name}, {payment_info.total_amount})"
+        verbose_name="Success purchase message"
     )
 
 
@@ -201,7 +201,7 @@ class ShopTexts(SingletonModel):
 
 # --- texts for invoicing and successful payments ---
 class DonationMessages(SingletonModel):
-    image_invoice = models.ImageField(upload_to='added/', default='default/donate.jpeg', verbose_name='The image appears when we send morning broadcast')
+    image_invoice = models.ImageField(upload_to='added/', default='default/donate.jpeg', verbose_name='Image displayed in the invoice payment')
 
     invoice_title = models.TextField(
         max_length=255,
@@ -215,7 +215,7 @@ class DonationMessages(SingletonModel):
     )
 
 
-    image_success = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name='The image appears when we send morning broadcast')
+    image_success = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name="Success donation image")
 
 
     success_donate = models.TextField(
@@ -249,11 +249,11 @@ class DonationMessages(SingletonModel):
 
 
 class BroadcastTexts(SingletonModel):
-    broadcast_image = models.ImageField(upload_to='added/', default='default/broadcast.jpeg', verbose_name='The image appears when we send morning broadcast')
+    broadcast_image = models.ImageField(upload_to='added/', default='default/broadcast.jpeg', verbose_name='Image displayed in the morning broadcast')
 
     text = models.TextField(
         default='Hi, I added 3 minutes to you, have a nice day!',
-        verbose_name='Daily 3 minutes added'
+        verbose_name='Daily bonus message'
 
     )
 
@@ -336,17 +336,6 @@ class TranscriptionContent(SingletonModel):
     )
 
 
-    admin_limits = models.TextField(
-        max_length=500,
-        default=(
-            "⚠️ We’ve run out of limits on Gemini API keys or something went wrong.\n"
-            "👉 <i>Please add or update a key in the admin area, and I’ll be ready to help again 💛</i>"
-        ),
-        verbose_name='Message shown when Gemini API keys are unavailable'
-    )
-
-
-
     # --- USER LIMITS ---
     limit_reached_image = models.ImageField(upload_to='added/', default='default/limits.jpeg', verbose_name='The image appears when user have limits')
 
@@ -395,7 +384,7 @@ class TranscriptionContent(SingletonModel):
     )
 
 
-    summarize_button_is_active = models.BooleanField(default=True, verbose_name='Active the summarize button')
+    summarize_button_is_active = models.BooleanField(default=True, verbose_name='Show summarize button')
 
 
 
@@ -416,17 +405,17 @@ class TextsReferenceLinks(SingletonModel):
     ref_link_success_new_user = models.TextField(
         max_length=255,
         default='✨ Enjoy 3 free minutes-you’re here thanks to a friend! ✨',
-        verbose_name='Refund confirmation'
+        verbose_name='Message for the invited new user'
 
     )
 
     # --- for owner link ---
-    ref_link_success_new_user_image = models.ImageField(upload_to='added/', default='default/free_minutes.jpeg', verbose_name='The image appears when user have limits')
+    ref_link_success_new_user_image = models.ImageField(upload_to='added/', default='default/free_minutes.jpeg', verbose_name='Image for the invited new user')
 
     ref_link_success_owner = models.TextField(
         max_length=255,
         default='✨ Your friend, {name}, followed the link! You both get 3 minutes! ✨',
-        verbose_name='Refund confirmation'
+        verbose_name='Message for the inviter'
 
     )
 
