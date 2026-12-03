@@ -6,10 +6,13 @@ from bot.keyboards.create_keyboard import keyboard_donate
 from bot.logger import logger
 
 from bot_content.models import DonationMessages, get_texts
-from donations.models import get_donation_price
+from donations.models import get_donation_price, save_donation_payment
 
 from bot.utils.uploader_img import get_image
 import html
+import asyncio
+from bot.utils.delete_invoices import delete
+
 
 
 router = Router(name="command_donate")
@@ -36,16 +39,14 @@ async def command_donate(message: types.Message):
     # --- price --
     amount = await get_donation_price()
 
-
-
-    await message.answer_photo(
+    invoice_msg_photo = await message.answer_photo(
         photo=photo,
         parse_mode='HTML',
         disable_web_page_preview=True
     )
 
 
-    await message.answer_invoice(
+    invoice_msg_message = await message.answer_invoice(
         title=invoice_title,
         description=invoice_description,
         payload=DONATION_PAYLOAD,
@@ -58,6 +59,13 @@ async def command_donate(message: types.Message):
 
 
 
+    await asyncio.sleep(60)
+    await delete(message, msgs=[invoice_msg_photo, invoice_msg_message])
+
+
+
+
+
 @router.pre_checkout_query()
 async def process_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
     await pre_checkout_query.answer(ok=True)
@@ -66,7 +74,18 @@ async def process_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
 
 @router.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
+    user_id = message.from_user.id
     name = message.from_user.first_name
+
+    payment_info = message.successful_payment
+    payload = payment_info.invoice_payload
+    currency = payment_info.currency
+
+    telegram_charge_id = payment_info.telegram_payment_charge_id
+    provider_charge_id = payment_info.provider_payment_charge_id
+
+    amount = payment_info.total_amount
+
 
     data = await get_texts(DonationMessages)
 
@@ -80,4 +99,17 @@ async def process_successful_payment(message: types.Message):
         caption=response,
         parse_mode='HTML',
         disable_web_page_preview=True
+    )
+
+
+
+
+    await save_donation_payment(
+        user_id,
+        payload,
+        amount,
+        currency,
+        status='verifying',
+        telegram_payment_charge_id=telegram_charge_id,
+        provider_payment_charge_id=provider_charge_id
     )

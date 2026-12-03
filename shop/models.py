@@ -73,3 +73,38 @@ async def shop_not_work():
     cache['shop_status'] = result.shop_turn_off
 
     return cache['shop_status']
+
+
+
+
+class Payments(models.Model):
+    user_id = models.OneToOneField(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
+    payload = models.CharField(max_length=255, verbose_name='Payload')
+    amount = models.IntegerField(verbose_name='Amount')
+    currency = models.CharField(max_length=10, verbose_name='Currency')
+    status = models.CharField(max_length=255, default='pending')
+    telegram_payment_charge_id = models.CharField(max_length=255)
+    provider_payment_charge_id = models.CharField(max_length=255)
+
+
+
+
+    def __str__(self):
+        return self.user_id
+
+
+
+async def save_payment(user_id, payload, amount, currency, status, telegram_payment_charge_id, provider_payment_charge_id):
+    await Payments.objects.filter(user_id=user_id).acreate(
+        payload=payload,
+        amount=amount,
+        currency=currency,
+        status=status,
+        telegram_payment_charge_id=telegram_payment_charge_id,
+        provider_payment_charge_id=provider_payment_charge_id
+    )
+
+
+
+async def update_status_payment(payload, status):
+    await Payments.objects.filter(payload=payload).aupdate(status=status)

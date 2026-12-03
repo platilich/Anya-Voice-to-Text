@@ -6,12 +6,14 @@ from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop
 from bot.utils.uploader_img import get_image
 
-from shop.models import shop_not_work, get_minute_price_per_minute
+from shop.models import shop_not_work, get_minute_price_per_minute, save_payment, update_status_payment
 
 from users.models import add_seconds
 from bot_content.models import get_texts, ShopTexts
 
 import html
+import asyncio
+from bot.utils.delete_invoices import delete
 
 
 router = Router(name='command_shop')
@@ -55,12 +57,12 @@ async def shop(message: types.Message):
 
     # --- sending a photo ---
     photo = await get_image(image_shop)
-    await message.answer_photo(photo=photo)
+    invoice_msg_photo = await message.answer_photo(photo=photo)
 
 
     # --- sending a invoice ---
     keyboard = await keyboard_shop()
-    await message.answer_invoice(
+    invoice_msg_message = await message.answer_invoice(
         title=f"Project Support ({current_price} Stars)",
         description=text_description,
         payload=f"premium_donation_{current_price}_stars",
@@ -70,6 +72,11 @@ async def shop(message: types.Message):
         start_parameter="get-premium",
         reply_markup=keyboard,
     )
+
+
+
+    await asyncio.sleep(60)
+    await delete(message, msgs=[invoice_msg_photo, invoice_msg_message])
 
 
 # --- PreCheckoutQuery ---
@@ -82,22 +89,42 @@ async def process_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
 
 
 
+
 # --- successful payment handler ---
 @router.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
     user_id = message.from_user.id
     name = message.from_user.first_name
-    payment_info = message.successful_payment
 
+    payment_info = message.successful_payment
+    payload = payment_info.invoice_payload
+    currency = payment_info.currency
+
+    telegram_charge_id = payment_info.telegram_payment_charge_id
+    provider_charge_id = payment_info.provider_payment_charge_id
 
     price_now = await get_minute_price_per_minute() * 3
-    paid = int(payment_info.total_amount)
+    amount = int(payment_info.total_amount)
 
 
     expected_payload = f"premium_donation_{price_now}_stars"
 
-    if payment_info.invoice_payload != expected_payload or paid != price_now or payment_info.currency != 'XTR':
-        logger.info(f"Something is wrong with the user's payment.: {user_id}. We are got from user: {paid}, Currency: {payment_info.currency}")
+
+
+    await save_payment(
+        user_id,
+        payload,
+        amount,
+        currency,
+        status='verifying',
+        telegram_payment_charge_id=telegram_charge_id,
+        provider_payment_charge_id=provider_charge_id
+    )
+
+
+
+    if payload != expected_payload or amount != price_now or currency != 'XTR':
+        logger.info(f"Something is wrong with the user's payment.: {user_id}. We are got from user: {amount}, Currency: {payment_info.currency}")
 
 
         # --- if something don't correct ---
@@ -109,6 +136,7 @@ async def process_successful_payment(message: types.Message):
 
             await message.answer(str(response))
 
+            await update_status_payment(payload, status='review')
 
 
         except Exception as e:
@@ -122,6 +150,8 @@ async def process_successful_payment(message: types.Message):
                 user_id=user_id,
                 telegram_payment_charge_id=payment_info.telegram_payment_charge_id,
             )
+
+            await update_status_payment(payload=payload, status='refund')
 
 
         except Exception as e:
@@ -164,5 +194,6 @@ async def process_successful_payment(message: types.Message):
     logger.info(f'user ({user_id}) bought 180 seconds')
 
     await add_seconds(user_id, seconds=180)
+    await update_status_payment(payload=payload, status='success')
 
     logger.info('add 180 seconds')
