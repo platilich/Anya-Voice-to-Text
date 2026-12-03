@@ -5,11 +5,11 @@ from aiogram.types import LabeledPrice
 from bot.keyboards.create_keyboard import keyboard_donate
 from bot.logger import logger
 
-from donations.models import DonationMessages, DonatePrice
+from bot_content.models import DonationMessages, get_texts
+from donations.models import get_donation_price
+
 from bot.utils.uploader_img import get_image
 import html
-
-
 
 
 router = Router(name="command_donate")
@@ -22,14 +22,19 @@ DONATION_PAYLOAD = "donate_1_star"
 async def command_donate(message: types.Message):
     logger.info("command /donate")
 
+
     keyboard = await keyboard_donate()
 
-    invoice_title = await DonationMessages.get_donate_text(key='invoice_title')
-    invoice_description = await DonationMessages.get_donate_text(key='invoice_description')
+    # --- from bot_content ---
+    data = await get_texts(DonationMessages)
 
-    amount = await DonatePrice.get_donation_price()
+    invoice_title = data.invoice_title
+    invoice_description = data.invoice_description
+    photo = await get_image(data.image_invoice)
 
-    photo = await get_image("donate.jpeg")
+
+    # --- price --
+    amount = await get_donation_price()
 
 
 
@@ -59,20 +64,14 @@ async def process_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
 
 
 
-
 @router.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
     name = message.from_user.first_name
 
+    data = await get_texts(DonationMessages)
 
-    text = await DonationMessages.get_donate_text(key='success_donate')
-
-    response = text.replace('{name}', html.escape(name))
-
-
-    photo = await get_image("success_donate.jpg")
-
-
+    response = data.success_donate.replace('{name}', html.escape(name))
+    photo = await get_image(data.image_success)
 
 
 

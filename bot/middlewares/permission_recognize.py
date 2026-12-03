@@ -1,7 +1,8 @@
 # --- models ---
 from bot.logger import logger
 from messages.rejection_messages import send_more_than_fifteen_minutes, send_message_not_enough_seconds
-from shop.models import not_enough_seconds
+from users.models import not_enough_seconds
+
 
 # --- function that checks whether the message can be processed ---
 async def not_enough_minutes(message, duration_voice_message):

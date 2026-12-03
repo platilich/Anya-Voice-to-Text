@@ -8,7 +8,7 @@ from bot.services.recognition import recognize
 from bot.keyboards.create_keyboard import keyboard_summarize
 from bot.utils.cleanup import remove_temp_files
 from bot.logger import logger
-
+from bot_content.models import get_texts, TranscriptionContent
 from bot.middlewares.filters import check_user
 from bot.middlewares.permission_recognize import not_enough_minutes
 
@@ -24,7 +24,7 @@ from users.models import increase_count_recognise
 from collections import defaultdict
 
 
-from shop.models import spend_seconds, add_seconds
+from users.models import spend_seconds, add_seconds
 
 router = Router(name='handler_video')
 
@@ -148,6 +148,10 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
             logger.info(result)
 
+
+            data = await get_texts(TranscriptionContent)
+            button_summarize_is_work = data.summarize_button_is_active
+
             # --- if success ---
             if code == 0:
                 logger.info(f'recognised: {result}')
@@ -174,7 +178,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
 
-                if count_words > 50:
+                if count_words > 50 and button_summarize_is_work:
                     keyboard = await keyboard_summarize()
 
                     await message.reply(

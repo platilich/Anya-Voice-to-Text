@@ -3,8 +3,10 @@ from solo.admin import SingletonModelAdmin
 from .models import ShopMinutePrice, ShopStatus
 
 
+class FixedHeaderSoloModel(SingletonModelAdmin):
+    change_form_template = "admin/change_form.html"
+
+
 # Register your models here.
 for model in [ShopStatus, ShopMinutePrice]:
-    @admin.register(model)
-    class Singleton(SingletonModelAdmin):
-        pass
+    admin.site.register(model, FixedHeaderSoloModel)

@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='broadcasttexts',
             name='broadcast_image',
-            field=models.ImageField(default='bot/screens/broadcast.jpeg', upload_to='bot/screens/', verbose_name='The image appears when we send morning broadcast'),
+            field=models.ImageField(default='bot/media/broadcast.jpeg', upload_to='bot/media/', verbose_name='The image appears when we send morning broadcast'),
         ),
         migrations.AddField(
             model_name='transcriptioncontent',

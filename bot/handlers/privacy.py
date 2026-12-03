@@ -1,13 +1,10 @@
 from aiogram import Router
 from aiogram.filters import Command
 from bot.middlewares.filters import check_user
-from bot_messages.models import PrivacyMessages, get_text
-
+from bot_content.models import PrivacyContent, get_texts
 
 
 router = Router(name='command_privacy')
-
-
 
 
 @router.message(Command('privacy'))
@@ -16,5 +13,7 @@ async def cmd_privacy(message):
         return
 
 
-    response = await get_text(PrivacyMessages, key='about_privacy')
+    data = await get_texts(PrivacyContent)
+    response = data.about_privacy
+
     await message.answer(response, parse_mode='HTML')

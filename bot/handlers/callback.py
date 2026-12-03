@@ -1,7 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
 
-from bot_messages.models import PrivacyMessages, get_text
+from bot_content.models import DeleteAccountContent, get_texts
 from users.models import delete_account
 from bot.services.cutback import make_text_shorter
 from bot.logger import logger
@@ -68,8 +68,9 @@ async def handler_delete(callback: CallbackQuery):
     await delete_account(user_id)
 
 
-    text = await get_text(PrivacyMessages, 'deleted_account')
-    response = text.replace('{name}', str(name))
+    text = await get_texts(DeleteAccountContent)
+
+    response = text.deleted_text.replace('{name}', str(name))
 
 
     await callback.message.answer(

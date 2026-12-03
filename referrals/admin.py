@@ -9,4 +9,4 @@ admin.site.register(ReferralInvite)
 
 @admin.register(ReferralRewardSettings)
 class ReferralRewardSettings(SingletonModelAdmin):
-    pass
+    change_form_template = "admin/change_form.html"

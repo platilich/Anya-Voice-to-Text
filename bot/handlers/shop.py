@@ -1,20 +1,17 @@
 from aiogram import Router, F, types
 from aiogram.filters import Command
-from aiogram.types import FSInputFile
-
 
 from bot.middlewares.filters import check_user
 from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop
+from bot.utils.uploader_img import get_image
 
+from shop.models import shop_not_work, get_minute_price_per_minute
 
-from shop.models import shop_not_work, get_shop_text, get_minute_price_per_minute, add_seconds
-
+from users.models import add_seconds
+from bot_content.models import get_texts, ShopTexts
 
 import html
-from pathlib import Path
-
-
 
 
 router = Router(name='command_shop')
@@ -38,8 +35,11 @@ async def shop(message: types.Message):
 
 
     # --- getting texts from models ---
-    text_title = await get_shop_text(key='invoice_title')
-    text_description = await get_shop_text(key='invoice_description')
+    data = await get_texts(ShopTexts)
+
+    text_title = data.invoice_title
+    text_description = data.invoice_description
+    image_shop = data.image
 
 
     # --- getting the current subscription price ---
@@ -52,16 +52,14 @@ async def shop(message: types.Message):
 
 
 
-    # --- sending a photo ---
-    project_root = Path(__file__).resolve().parent.parent
-    screen_file = project_root /"screens" / "package_three_minutes.jpeg"
-    photo = FSInputFile(screen_file)
 
+    # --- sending a photo ---
+    photo = await get_image(image_shop)
     await message.answer_photo(photo=photo)
+
 
     # --- sending a invoice ---
     keyboard = await keyboard_shop()
-
     await message.answer_invoice(
         title=f"Project Support ({current_price} Stars)",
         description=text_description,
@@ -92,7 +90,6 @@ async def process_successful_payment(message: types.Message):
     payment_info = message.successful_payment
 
 
-
     price_now = await get_minute_price_per_minute() * 3
     paid = int(payment_info.total_amount)
 
@@ -107,9 +104,12 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            response = await get_shop_text(key='failed_payment')
+            data = await get_texts(ShopTexts)
+            response = data.failed_payment
 
             await message.answer(str(response))
+
+
 
         except Exception as e:
             logger.error(f"couldn't send message to user: {user_id}\nerror: {e}")
@@ -133,8 +133,10 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            text = await get_shop_text(key='refund_payment')
-            await message.answer(text)
+            data = await get_texts(ShopTexts)
+            response = data.refund_payment
+
+            await message.answer(response)
 
 
         except Exception as e:
@@ -149,8 +151,9 @@ async def process_successful_payment(message: types.Message):
 
     # --- sending thanks for the purchase ---
     try:
-        text = await get_shop_text(key='success_bought')
-        response = text.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
+        data = await get_texts(ShopTexts)
+
+        response = data.success_bought.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
         await message.answer(response)
 
 

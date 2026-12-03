@@ -1,4 +1,4 @@
-<img src='screens/default/instruction.jpeg' alt='anya' width="500">
+<img src='media/default/instruction.jpeg' alt='anya' width="500">
 
 
 # Anya-Voice-to-Text

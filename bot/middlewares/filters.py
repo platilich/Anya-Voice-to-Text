@@ -4,17 +4,12 @@ from cachetools import TTLCache
 from bot.logger import logger
 
 
-
-from core.models import change_status_banned, get_rest_time, user_banned
-from users.models import save_or_update_user
-from reference_links.models import already_was_invited, get_count_minutes, increase_invited_users
-from shop.models import add_seconds
-
+from users.models import change_status_banned, user_banned, save_or_update_user, add_seconds
+from referrals.models import already_was_invited, get_count_minutes, increase_invited_users
+from bot_config.models import get_rest_time
 
 
 rate_limit_cache = TTLCache(maxsize=100, ttl=180)
-pro_status = TTLCache(maxsize=1, ttl=180)
-
 
 
 

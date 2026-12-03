@@ -10,4 +10,4 @@ admin.site.register(GeminiAPI)
 
 @admin.register(SelectedModels)
 class SelectedModels(SingletonModelAdmin):
-    pass
+    change_form_template = "admin/change_form.html"

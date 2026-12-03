@@ -1,14 +1,15 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton, ReplyKeyboardMarkup
-from bot_messages.models import Buttons
-from bot_messages.models import get_text
-
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton
+from bot_content.models import (
+    get_texts, TranscriptionContent, ProfileMessages,
+    DonationMessages, DeleteAccountContent, ShopTexts
+)
 
 
 # --- creating keyboard ---
 async def keyboard_summarize():
-    button_name = await get_text(model=Buttons, key='button_summarize_title')
+    data = await get_texts(TranscriptionContent)
 
-    summarize = InlineKeyboardButton(text=str(button_name), callback_data="summarize")
+    summarize = InlineKeyboardButton(text=str(data.summarize_button_text), callback_data="summarize")
 
 
     keyboard = InlineKeyboardMarkup(
@@ -22,10 +23,11 @@ async def keyboard_summarize():
 
 
 
-async def keyboard_copy(data):
-    button_name = await get_text(model=Buttons, key='button_copy_title')
+async def keyboard_copy(url):
+    data = await get_texts(ProfileMessages)
+    button_name = data.button_copy_title
 
-    copy = InlineKeyboardButton(text=str(button_name), copy_text=CopyTextButton(text=data))
+    copy = InlineKeyboardButton(text=str(button_name), copy_text=CopyTextButton(text=url))
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -40,8 +42,10 @@ async def keyboard_copy(data):
 
 
 async def keyboard_donate():
-    button_pay_title = await get_text(model=Buttons, key='button_gift_one_star')
+    data = await get_texts(model=DonationMessages)
 
+
+    button_pay_title = data.button_gift_one_star
 
     pay = InlineKeyboardButton(text=str(button_pay_title), pay=True)
 
@@ -57,9 +61,10 @@ async def keyboard_donate():
 
 
 async def keyboard_shop():
-    button_buy_title = await get_text(model=Buttons, key='button_buy')
-    button_terms = await get_text(model=Buttons, key='button_terms_title')
+    data = await get_texts(ShopTexts)
 
+    button_buy_title = data.button_buy
+    button_terms = data.button_terms_title
 
 
     pay = InlineKeyboardButton(text=str(button_buy_title), pay=True)
@@ -80,12 +85,14 @@ async def keyboard_shop():
 
 
 async def keyboard_delete_account():
-    cancel_txt = await get_text(model=Buttons, key='button_cancel')
-    delete_txt = await get_text(model=Buttons, key='button_delete')
+    data = await get_texts(DeleteAccountContent)
+
+    cancel_txt = data.cancel_button_text
+    delete_txt = data.delete_button_text
 
 
-    btn_cancel = InlineKeyboardButton(text=str(cancel_txt), callback_data='cancel')
-    btn_delete = InlineKeyboardButton(text=str(delete_txt), callback_data='delete')
+    btn_cancel = InlineKeyboardButton(text=cancel_txt, callback_data='cancel')
+    btn_delete = InlineKeyboardButton(text=delete_txt, callback_data='delete')
 
 
     keyboard = InlineKeyboardMarkup(

@@ -1,21 +1,19 @@
 from bot.logger import logger
-from bot_messages.models import LimitMessages, ErrorMessages, get_text
+from bot_content.models import get_texts, TranscriptionContent
 from bot.keyboards.create_keyboard import keyboard_copy
 import os
 from aiogram.types import ReactionTypeEmoji
 import html
 
 
-from transcription.models import get_error_texts_during_transcription
-
-
 
 async def send_more_than_fifteen_minutes(message):
     try:
-        text = await get_text(model=LimitMessages, key='too_long')
+        data = await get_texts(TranscriptionContent)
+        response = data.too_long
 
         await message.answer(
-            text=text,
+            text=response,
             parse_mode='HTML'
 
         )
@@ -28,13 +26,16 @@ async def send_more_than_fifteen_minutes(message):
 
 
 async def failed_downloaded_file(message):
-    text = await get_text(model=ErrorMessages, key='failed_downloading')
+    data = await get_texts(TranscriptionContent)
+
+    response = data.failed_downloading
+
 
     try:
         logger.error("An error occurred, unable to download the user's message. Attempting to notify the user about the problem.")
 
         await message.answer(
-            text=text,
+            text=response,
             parse_mode='HTML'
         )
 
@@ -55,8 +56,10 @@ async def failed_message(message):
     await message.react([ReactionTypeEmoji(emoji="😢")])
 
     # --- send message about error ---
-    text = await get_error_texts_during_transcription('service_unavailable')
-    await message.answer(text=text, parse_mode='HTML')
+    data = await get_texts(TranscriptionContent)
+    response = data.service_unavailable
+
+    await message.answer(text=response, parse_mode='HTML')
 
 
 
@@ -71,14 +74,16 @@ async def notify_admin_no_keys(bot):
 
 
     # --- send message to inform admin about problem with Gemini API keys ---
-    text = await get_error_texts_during_transcription('admin_no_keys')
+    data = await get_texts(TranscriptionContent)
+    response = data.admin_keys
+
 
     if admin_id:
         logger.info(f'notify admin {admin_id}')
         try:
             await bot.send_message(
                 chat_id=int(admin_id),
-                text=text,
+                text=response,
                 parse_mode="HTML",
             )
 
@@ -101,8 +106,8 @@ async def send_message_not_enough_seconds(message):
     keyboard = await keyboard_copy(url)
 
     # --- getting a text for message from limits text ---
-    text = await get_text(LimitMessages, key='limit')
-    text = text.replace('{name}', html.escape(name or ''))
+    data = await get_texts(TranscriptionContent)
+    text = data.about_limits.replace('{name}', html.escape(name or ''))
 
 
     await message.answer(
@@ -115,10 +120,12 @@ async def send_message_not_enough_seconds(message):
 
 
 async def gemini_limits(message):
-    text = await get_error_texts_during_transcription('gemini_limits_ended')
+    data = await get_texts(TranscriptionContent)
+
+    response = data.gemini_limits_ended
 
     await message.answer(
-        text=text,
+        text=response,
         parse_mode='HTML'
     )
 
@@ -127,12 +134,13 @@ async def gemini_limits(message):
 
     if admin_id:
         logger.info(f'notify admin {admin_id}')
-        text = await get_error_texts_during_transcription('gemini_limits_ended_for_admin')
+
+        response = data.admin_limits
 
         try:
             await message.bot.send_message(
                 chat_id=int(admin_id),
-                text=text,
+                text=response,
                 parse_mode="HTML",
             )
 
@@ -148,10 +156,12 @@ async def gemini_limits(message):
 
 
 async def send_message_little_longer(message):
-    text = await get_error_texts_during_transcription('new_attempt_recognise')
+    data = await get_texts(TranscriptionContent)
+
+    response = data.new_attempt_recognise
 
     await message.answer(
-        text=text,
+        text=response,
         parse_mode='HTML'
     )
 
@@ -165,21 +175,24 @@ async def gemini_limits_or_failed(message):
     # --- reaction emoji and sticker ---
     await message.react([ReactionTypeEmoji(emoji="😢")])
 
+
     # --- send message about error ---
-    text = await get_error_texts_during_transcription('service_unavailable_or_limits')
-    await message.answer(text)
+    data = await get_texts(TranscriptionContent)
+
+    response = data.service_unavailable
+    await message.answer(response, parse_mode='HTML')
 
 
     admin_id = os.getenv("ADMIN_ID")
 
     if admin_id:
         logger.info(f'notify admin {admin_id}')
-        text = await get_error_texts_during_transcription('gemini_limits_ended_for_admin')
+        response = data.admin_limits
 
         try:
             await message.bot.send_message(
                 chat_id=int(admin_id),
-                text=text,
+                text=response,
                 parse_mode="HTML",
             )
 

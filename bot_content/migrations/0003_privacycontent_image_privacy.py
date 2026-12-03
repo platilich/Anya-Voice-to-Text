@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='privacycontent',
             name='image_privacy',
-            field=models.ImageField(default='bot/screens/privacy.jpeg', upload_to='bot/screens/', verbose_name='The image appears when using the /privacy command'),
+            field=models.ImageField(default='bot/media/privacy.jpeg', upload_to='bot/media/', verbose_name='The image appears when using the /privacy command'),
         ),
     ]

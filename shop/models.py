@@ -5,7 +5,7 @@ from cachetools import TTLCache
 from users.models import TelegramBotUser
 
 
-cache = TTLCache(maxsize=2, ttl=180)
+cache = TTLCache(maxsize=5, ttl=180)
 
 
 
@@ -63,13 +63,12 @@ class ShopStatus(SingletonModel):
 
 async def shop_not_work():
     # --- getting a new value from the database ---
-    if cache['shop_status']:
+    if 'shop_status' in cache:
         return cache['shop_status']
 
     result, created = await ShopStatus.objects.aget_or_create(
         defaults={'shop_turn_off': False}
     )
-
 
     cache['shop_status'] = result.shop_turn_off
 

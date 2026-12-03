@@ -1,7 +1,11 @@
 from django.db import models
 from django.db.models import F
 from solo.models import SingletonModel
+from cachetools import TTLCache
+from math import inf
 
+
+cache = TTLCache(maxsize=inf, ttl=180)
 
 
 # Create your models here.
@@ -70,18 +74,18 @@ async def change_status_banned(user_id: int, is_banned: bool):
 
 
 async def user_banned(user, user_id: int):
-    if f'{user_id}_status' in TelegramBotUser:
-        return TelegramBotUser[f'{user_id}_status']
+    if f'{user_id}_status' in cache:
+        return cache[f'{user_id}_status']
 
 
 
-    banned_user, created = await TelegramBotUser.objects.aget_or_create(user_id=user, defaults={"is_banned": False}, )
+    banned_user, created = await TelegramBotUser.objects.aget_or_create(user_id=user_id, defaults={"is_banned": False}, )
 
 
-    TelegramBotUser[f'{user_id}_status'] = banned_user.is_banned
+    cache[f'{user_id}_status'] = banned_user.is_banned
 
 
-    return TelegramBotUser[f'{user_id}_status']
+    return cache[f'{user_id}_status']
 
 
 
@@ -117,7 +121,5 @@ async def not_enough_seconds(user_id: int, seconds: int):
 
 
 async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
-    user = await TelegramBotUser.objects.aget(pk=user_id)
-
-    balance, created = await TelegramBotUser.objects.filter(user_id=user_id).aget_or_create(user_id=user, defaults={"seconds_balance": 180})
+    balance, created = await TelegramBotUser.objects.filter(user_id=user_id).aget_or_create(user_id=user_id, defaults={"seconds_balance": 180})
     return balance.seconds_balance

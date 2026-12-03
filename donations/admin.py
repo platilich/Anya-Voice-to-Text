@@ -6,4 +6,4 @@ from .models import DonatePrice
 # Register your models here.
 @admin.register(DonatePrice)
 class DonationPrice(SingletonModelAdmin):
-    pass
+    change_form_template = "admin/change_form.html"

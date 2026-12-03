@@ -65,7 +65,7 @@ class Migration(migrations.Migration):
             name='ProfileMessages',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image', models.ImageField(default='bot/screens/profile.jpeg', upload_to='bot/screens/', verbose_name='The image appears when using the /profile command')),
+                ('image', models.ImageField(default='bot/media/profile.jpeg', upload_to='bot/media/', verbose_name='The image appears when using the /profile command')),
                 ('header', models.TextField(default='👋 Hey <b>{name}</b>! Here’s everything I know about your stats so far 🎯\n', max_length=255, verbose_name='Header ({name})')),
                 ('statistic', models.TextField(default='🎙️ Total items I’ve recognized for you: <b>{recognised}</b> ✨', max_length=255, verbose_name='Recognized count recognised')),
                 ('left_seconds', models.TextField(default='🕓 Balance: {left_seconds} seconds', max_length=255, verbose_name='How much minutes used')),
@@ -82,7 +82,7 @@ class Migration(migrations.Migration):
             name='ShopTexts',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image', models.ImageField(default='bot/screens/package_three_minutes.jpeg', upload_to='bot/screens/', verbose_name='The image appears when using the /shop command')),
+                ('image', models.ImageField(default='bot/media/package_three_minutes.jpeg', upload_to='bot/media/', verbose_name='The image appears when using the /shop command')),
                 ('invoice_title', models.TextField(default='Buy minute package', max_length=255, verbose_name='Invoice Title')),
                 ('invoice_description', models.TextField(default='Buy a minute package in Ani, 3 minutes, for 7 days', verbose_name='Invoice Description')),
                 ('success_bought', models.TextField(default='✨ {name}, thank you very much for your purchase! ❤️', max_length=255, verbose_name='Success Purchase Message ({name}, {payment_info.total_amount})')),
@@ -100,7 +100,7 @@ class Migration(migrations.Migration):
             name='StartContent',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('image', models.ImageField(default='bot/screens/instruction.jpeg', upload_to='bot/screens/', verbose_name='The image appears when using the /start command')),
+                ('image', models.ImageField(default='bot/media/instruction.jpeg', upload_to='bot/media/', verbose_name='The image appears when using the /start command')),
                 ('start_text', models.TextField(default='👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n🔊 Voice messages and 📽️ videos, turned into text.\n\n✨ Send one my way!', verbose_name='Start Message Text')),
                 ('start_text_invited_user', models.TextField(default='👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n🔊 I’ll turn your voice messages into text;\n📽️ and transcribe your Telegram videos.\n\n🎁 You came through a friend’s link, so here are 3 bonus minutes!\n⏱️ You now have <b>6 minutes</b> to use 💛\n\n🚀 Send me a voice message or video, and I’ll get right on it! ✨', verbose_name='Start Message Text')),
             ],
@@ -129,7 +129,7 @@ class Migration(migrations.Migration):
                 ('service_unavailable', models.TextField(default='😔 <b>Audio processing isn’t available right now.</b><br>Please try again in a little while 💛', max_length=255, verbose_name='Message shown when audio processing is temporarily unavailable')),
                 ('gemini_limits_ended', models.TextField(default='🌙 We’ve reached today’s Google AI API limit. Please come back tomorrow 💛', max_length=500, verbose_name='Message shown to users when the Gemini API limit has been reached')),
                 ('admin_limits', models.TextField(default='⚠️ We’ve run out of limits on Gemini API keys.\n👉 <i>Please add or update a key in the admin area, and I’ll be ready to help again 💛</i>', max_length=500, verbose_name='Message shown when Gemini API keys are unavailable')),
-                ('limit_reached_image', models.ImageField(default='bot/screens/limits.jpeg', upload_to='bot/screens/', verbose_name='The image appears when user have limits')),
+                ('limit_reached_image', models.ImageField(default='bot/media/limits.jpeg', upload_to='bot/media/', verbose_name='The image appears when user have limits')),
                 ('limit_reached_text', models.TextField(default="👋 Hey, {name}!\n⏰ The limits will be updated at 9 UTC\n\n⭐ Need more right now? Invite a friend who's new to the bot! click the button below and send it to a friend, let him click start.\n\n✨ You'll get 6 minutes, and he'll get 3 minutes.", max_length=255, verbose_name='Daily usage limit reached')),
                 ('too_long_text', models.TextField(default='⌛ Oof, that’s a marathon! 🙈 My servers can’t handle >15 min. Keep it short, please? ✨', max_length=255, verbose_name='A message telling you that the voice message is too long')),
                 ('failed_downloading', models.TextField(default='There was some error downloading the file.\nPlease send the voice message again.', max_length=255, verbose_name='Message if the file was downloaded unsuccessfully')),

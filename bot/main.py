@@ -22,13 +22,13 @@ from aiogram import Bot, Dispatcher
 from aiogram.types import FSInputFile
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from users.models import get_all_users
-from shop.models import add_seconds
+from users.models import get_all_users, add_seconds
+from bot_content.models import get_texts, BroadcastTexts
 from bot.handlers import register_all_handlers
 from bot.logger import logger
 from transcription.models import no_api_keys
-from broadcast_manage.models import get_time_broadcast, get_broadcast_text, broadcast_not_work
-
+from broadcast_manage.models import get_time_broadcast, broadcast_not_work
+from bot.utils.uploader_img import get_image
 
 
 
@@ -57,13 +57,12 @@ async def broadcast_limits_updated(bot):
 
     users_id = await get_all_users()
 
-    time_updated = await get_broadcast_text()
 
+    data = await get_texts(BroadcastTexts)
+    msg = data.text
+    photo = data.broadcast_image
 
-    project_root = Path(__file__).resolve().parent.parent
-    screen_file = project_root / 'bot' /"screens" / "free_minutes.jpeg"
-    photo = FSInputFile(screen_file)
-
+    photo = await get_image(photo)
 
     for user_id in users_id:
         try:
@@ -72,7 +71,7 @@ async def broadcast_limits_updated(bot):
             await bot.send_photo(
                 chat_id=user_id,
                 photo=photo,
-                caption=time_updated,
+                caption=msg,
                 parse_mode='HTML'
             )
 

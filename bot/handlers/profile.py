@@ -2,12 +2,11 @@ from aiogram import Router, types
 from aiogram.filters import Command
 from bot.utils.uploader_img import get_image
 
-
 from bot.middlewares.filters import check_user
 from bot.utils import profile_form
 from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_copy
-
+from bot_content.models import get_texts, ProfileMessages
 
 router = Router(name='command_profile')
 
@@ -36,7 +35,8 @@ async def profile(message: types.Message):
 
 
     # --- path ---
-    photo = await get_image("profile.jpeg")
+    data = await get_texts(ProfileMessages)
+    photo = await get_image(data.image)
 
 
 

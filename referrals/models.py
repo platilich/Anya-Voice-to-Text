@@ -12,6 +12,8 @@ cache = TTLCache(maxsize=4, ttl=180)
 
 
 
+
+
 # Create your models here.
 class ReferralInvite(models.Model):
     user_id = models.OneToOneField(TelegramBotUser, verbose_name='ID', on_delete=models.CASCADE)

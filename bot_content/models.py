@@ -4,7 +4,7 @@ from solo.models import SingletonModel
 
 # Create your models here.
 class StartContent(SingletonModel):
-    image = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/instruction.jpeg', verbose_name='The image appears when using the /start command')
+    image = models.ImageField(upload_to='added/', default='default/instruction.jpeg', verbose_name='The image appears when using the /start command')
 
     start_text = models.TextField(
         default=(
@@ -45,7 +45,7 @@ class StartContent(SingletonModel):
 
 # --- texts for user profile header and stats ---
 class ProfileMessages(SingletonModel):
-    image = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/profile.jpeg', verbose_name='The image appears when using the /profile command')
+    image = models.ImageField(upload_to='added/', default='default/profile.jpeg', verbose_name='The image appears when using the /profile command')
 
     header = models.TextField(
         max_length=255,
@@ -100,8 +100,9 @@ class ProfileMessages(SingletonModel):
 
 
 class PrivacyContent(SingletonModel):
-    image_privacy = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/privacy.jpeg', verbose_name='The image appears when using the /privacy command')
-    text = models.TextField(
+    image = models.ImageField(upload_to='added/', default='default/privacy.jpeg', verbose_name='The image appears when using the /privacy command')
+
+    about_privacy = models.TextField(
         default=(
             "<b>Privacy</b>\n"
             "Voice and video messages are processed for speech recognition.\n"
@@ -130,7 +131,7 @@ class PrivacyContent(SingletonModel):
 
 # --- texts for invoicing and successful payments ---
 class ShopTexts(SingletonModel):
-    image = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/package_three_minutes.jpeg', verbose_name='The image appears when using the /shop command')
+    image = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='The image appears when using the /shop command')
 
     invoice_title = models.TextField(
         max_length=255,
@@ -200,6 +201,8 @@ class ShopTexts(SingletonModel):
 
 # --- texts for invoicing and successful payments ---
 class DonationMessages(SingletonModel):
+    image_invoice = models.ImageField(upload_to='added/', default='default/donate.jpeg', verbose_name='The image appears when we send morning broadcast')
+
     invoice_title = models.TextField(
         max_length=255,
         default="Support the project with Anya",
@@ -210,6 +213,10 @@ class DonationMessages(SingletonModel):
         default="A small donation to support the project — 1 star.",
         verbose_name="Invoice Description"
     )
+
+
+    image_success = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name='The image appears when we send morning broadcast')
+
 
     success_donate = models.TextField(
         max_length=255,
@@ -242,7 +249,7 @@ class DonationMessages(SingletonModel):
 
 
 class BroadcastTexts(SingletonModel):
-    broadcast_image = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/broadcast.jpeg', verbose_name='The image appears when we send morning broadcast')
+    broadcast_image = models.ImageField(upload_to='added/', default='default/broadcast.jpeg', verbose_name='The image appears when we send morning broadcast')
 
     text = models.TextField(
         default='Hi, I added 3 minutes to you, have a nice day!',
@@ -332,7 +339,7 @@ class TranscriptionContent(SingletonModel):
     admin_limits = models.TextField(
         max_length=500,
         default=(
-            "⚠️ We’ve run out of limits on Gemini API keys.\n"
+            "⚠️ We’ve run out of limits on Gemini API keys or something went wrong.\n"
             "👉 <i>Please add or update a key in the admin area, and I’ll be ready to help again 💛</i>"
         ),
         verbose_name='Message shown when Gemini API keys are unavailable'
@@ -341,7 +348,7 @@ class TranscriptionContent(SingletonModel):
 
 
     # --- USER LIMITS ---
-    limit_reached_image = models.ImageField(upload_to='bot/screens/added/', default='bot/screens/default/limits.jpeg', verbose_name='The image appears when user have limits')
+    limit_reached_image = models.ImageField(upload_to='added/', default='default/limits.jpeg', verbose_name='The image appears when user have limits')
 
 
     limit_reached_text = models.TextField(
@@ -388,7 +395,7 @@ class TranscriptionContent(SingletonModel):
     )
 
 
-    summarize_button_is_disable = models.BooleanField(default=False, verbose_name='Disable the summarize button')
+    summarize_button_is_active = models.BooleanField(default=True, verbose_name='Active the summarize button')
 
 
 
@@ -414,6 +421,8 @@ class TextsReferenceLinks(SingletonModel):
     )
 
     # --- for owner link ---
+    ref_link_success_new_user_image = models.ImageField(upload_to='added/', default='default/free_minutes.jpeg', verbose_name='The image appears when user have limits')
+
     ref_link_success_owner = models.TextField(
         max_length=255,
         default='✨ Your friend, {name}, followed the link! You both get 3 minutes! ✨',
@@ -435,8 +444,7 @@ class TextsReferenceLinks(SingletonModel):
 
 
 
-
 async def get_texts(model):
-    texts = await model.objects.aget_solo()
+    texts, created = await model.objects.aget_or_create(pk=1)
 
     return texts

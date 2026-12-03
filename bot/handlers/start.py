@@ -1,15 +1,11 @@
 from aiogram import Router, types
 from aiogram.filters import Command, CommandObject
+import html
 
-from bot_messages.models import StartMessageSettings, get_text
-from reference_links.models import get_texts_for_reference
-
+from bot_content.models import StartContent, TextsReferenceLinks, get_texts
 from bot.middlewares.filters import check_user
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
-
-
-import html
 
 
 
@@ -22,7 +18,6 @@ router = Router(name='command_start')
 @router.message(Command("start"))
 async def cmd_start(message: types.Message, command: CommandObject):
     name = message.from_user.first_name
-    user_id = message.from_user.id
     owner_url_user_id = command.args
 
 
@@ -39,9 +34,14 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
 
 
+
+    data = await get_texts(StartContent)
+
+
     # --- uploading images --
-    instruction_image = await get_image("instruction.jpeg")
-    free_minutes = await get_image("free_minutes.jpeg")
+    image = data.image
+
+    instruction_image = await get_image(image)
 
 
     if status_user == 'new':
@@ -49,9 +49,8 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
 
         # --- getting a text from bd and replacing name to real name ---
-        text = await get_text(StartMessageSettings, key='start_text_invited_user')
-        response = text.replace('{name}', html.escape(name))
 
+        response = data.start_text_invited_user.replace('{name}', html.escape(name))
 
 
         try:
@@ -66,10 +65,12 @@ async def cmd_start(message: types.Message, command: CommandObject):
         except Exception as e:
             logger.info(f'failed send /start to {message.from_user.id}: {e}')
 
-        # 2. your friend followed the link! Here are 3 minutes for you!
-        for_owner_url = await get_texts_for_reference(key='ref_link_success_owner')
 
-        response = for_owner_url.replace('{name}', html.escape(name))
+        # --- for owner url: friend followed the link ---
+        data = await get_texts(TextsReferenceLinks)
+
+        response = data.ref_link_success_owner.replace('{name}', html.escape(name))
+        free_minutes = await get_image(data.ref_link_success_new_user_image)
 
 
         await message.bot.send_photo(
@@ -84,13 +85,10 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
 
     if status_user == 'old':
-
-
         # --- path ---
-        text = await get_text(StartMessageSettings, key='start_text')
+        data = await get_texts(StartContent)
 
-        response = text.replace('{name}', html.escape(name))
-
+        response = data.start_text.replace('{name}', html.escape(name))
 
 
         try:
@@ -101,8 +99,6 @@ async def cmd_start(message: types.Message, command: CommandObject):
                 photo=instruction_image,
                 parse_mode='HTML'
             )
-
-
 
         except Exception as e:
             logger.info(f'failed send /start to {message.from_user.id}: {e}')
