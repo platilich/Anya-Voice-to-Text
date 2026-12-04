@@ -17,9 +17,8 @@ async def text_handler(message: Message):
 
     pending_urls[user_id] = url
 
-    await message.answer('--- received ---')
 
     keyboard = await create_keyboard_choice()
 
 
-    await message.answer(text='Choice:', reply_markup=keyboard)
+    await message.answer(text=f"<a href='{url}'>Video</a>", parse_mode='HTML',reply_markup=keyboard)

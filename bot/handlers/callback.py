@@ -1,16 +1,18 @@
-from email import message_from_binary_file
-
 from aiogram import Router, F
 from aiogram.types import CallbackQuery, FSInputFile
 
 from bot_content.models import DeleteAccountContent, get_texts
 from users.models import delete_account
+
 from bot.services.cutback import make_text_shorter
 from bot.logger import logger
-import html
-import asyncio
 from bot.utils.download_vm import download_external
 from bot.handlers.url import pending_urls
+from bot.utils.cleanup import remove_temp_files
+
+import asyncio
+import html
+
 
 
 router = Router(name='callback')
@@ -99,26 +101,45 @@ async def quality_selected(callback: CallbackQuery):
     logger.info(f'url of video: {url}')
 
 
-    #await callback.message.delete()  # удаляем сообщение с выбором качества
-    status = await callback.message.answer('--- downloading ---')
 
-    path = await asyncio.to_thread(download_external, url, height)
-
-
-    if path == 'error':
-        await status.edit_text('something went wrong')
-        return
+    await callback.message.delete() # --- removing the quality selection ---
+    status = await callback.message.answer('<b>⬇ Downloading</b>', parse_mode='HTML')
 
 
-    if path == 'This quality is not available.':
-        await callback.answer("This quality is not available.")
-        await callback.message.answer('This quality is not available.')
-        return
 
-    #try:
-    await callback.message.answer_video(FSInputFile(path))
-        #await status.delete()
+    try:
+        path, video_width, video_height = await asyncio.to_thread(download_external, url, height)
 
 
-    #finally:
-        #remove_temp_files(path)
+        if path == 'error':
+            await status.edit_text('❌ Something went wrong')
+            return
+
+
+        if path == 'This quality is not available.':
+            await status.edit_text(f'❌ This quality {height} is not available.')
+            return
+
+
+        if height == 'mp3':
+            await callback.message.answer_audio(FSInputFile(path))
+
+        else:
+            await callback.message.answer_video(
+                FSInputFile(path),
+                width=video_width,
+                height=video_height,
+                caption=f'❤️ <b>Quality {height}p</b>',
+                parse_mode='HTML')
+
+
+        await status.delete()
+
+
+    except Exception as e:
+        logger.error(e)
+        await status.edit_text("❌ Couldn't download the video, try a different video or format")
+
+
+    finally:
+        remove_temp_files([path])

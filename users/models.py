@@ -17,6 +17,7 @@ class TelegramBotUser(models.Model):
     is_banned = models.BooleanField(default=False, verbose_name='Is banned')
 
     seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
+    limits_download = models.IntegerField(default=60, verbose_name='')
     count_recognise = models.PositiveIntegerField(default=0, verbose_name='Number of recognise voice messages into text')
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
