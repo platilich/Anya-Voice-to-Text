@@ -4,12 +4,12 @@ from solo.admin import SingletonModelAdmin
 from .models import (
     StartContent, ProfileMessages, PrivacyContent,
     ShopTexts, DonationMessages, BroadcastTexts,
-    DeleteAccountContent, TranscriptionContent, TextsReferenceLinks
+    DeleteAccountContent, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
 )
 
 # Register your models here.
 models = [StartContent, ProfileMessages, PrivacyContent, ShopTexts, DonationMessages,
-          BroadcastTexts, DeleteAccountContent, TranscriptionContent, TextsReferenceLinks
+          BroadcastTexts, DeleteAccountContent, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
 ]
 
 

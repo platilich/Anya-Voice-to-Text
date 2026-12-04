@@ -3,8 +3,9 @@ from aiogram.types import Message
 from bot.keyboards.create_keyboard import create_keyboard_choice
 from logger import logger
 
-router = Router(name='receiving_url')
 
+
+router = Router(name='receiving_url')
 pending_urls = {}
 
 
@@ -21,4 +22,4 @@ async def text_handler(message: Message):
     keyboard = await create_keyboard_choice()
 
 
-    await message.answer(text=f"<a href='{url}'>Video</a>", parse_mode='HTML',reply_markup=keyboard)
+    await message.answer(text=f"<a href='{url}'>Video</a>", parse_mode='HTML', reply_markup=keyboard)
