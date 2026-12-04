@@ -6,7 +6,9 @@ from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop
 from bot.utils.uploader_img import get_image
 
-from shop.models import shop_not_work, get_minute_price_per_minute, save_payment, update_status_payment
+from shop.models import (
+    shop_not_work, get_minute_price_per_minute, save_payment,
+    update_status_payment, get_amount_when_created)
 
 from users.models import add_seconds
 from bot_content.models import get_texts, ShopTexts
@@ -24,6 +26,8 @@ router = Router(name='command_shop')
 async def shop(message: types.Message):
     logger.info('command /shop')
 
+    user_id = message.from_user.id
+
     if await check_user(message=message) == 'bad':
         return
 
@@ -34,10 +38,9 @@ async def shop(message: types.Message):
 
     logger.info(f'send invoice pro | {message.from_user.id}')
 
-
-
     # --- getting texts from models ---
     data = await get_texts(ShopTexts)
+
 
     text_title = data.invoice_title
     text_description = data.invoice_description
@@ -47,13 +50,6 @@ async def shop(message: types.Message):
     # --- getting the current subscription price ---
     price_per_one_minute = await get_minute_price_per_minute()
 
-    current_price = price_per_one_minute * 3
-
-
-    prices = [types.LabeledPrice(label=text_title, amount=current_price)]
-
-
-
 
     # --- sending a photo ---
     photo = await get_image(image_shop)
@@ -62,10 +58,19 @@ async def shop(message: types.Message):
 
     # --- sending a invoice ---
     keyboard = await keyboard_shop()
+
+
+    current_price = price_per_one_minute * 3
+    payload = f"premium_donation_{current_price}_stars"
+
+    prices = [types.LabeledPrice(label=text_title, amount=current_price)]
+
+
+    # --- sending a message ---
     invoice_msg_message = await message.answer_invoice(
         title=f"Project Support ({current_price} Stars)",
         description=text_description,
-        payload=f"premium_donation_{current_price}_stars",
+        payload=payload,
         provider_token="",
         currency="XTR",
         prices=prices,
@@ -74,9 +79,23 @@ async def shop(message: types.Message):
     )
 
 
+    # --- saving invoice ---
+    await save_payment(
+        user_id=user_id,
+        payload=payload,
+        amount=current_price,
+        amount_when_created=price_per_one_minute,
+        currency="XTR",
+        status="pending",
+        telegram_payment_charge_id=None,
+        provider_payment_charge_id=None,
+    )
+
 
     await asyncio.sleep(60)
     await delete(message, msgs=[invoice_msg_photo, invoice_msg_message])
+
+    await update_status_payment(payload=payload, status='overdue')
 
 
 # --- PreCheckoutQuery ---
@@ -103,19 +122,21 @@ async def process_successful_payment(message: types.Message):
     telegram_charge_id = payment_info.telegram_payment_charge_id
     provider_charge_id = payment_info.provider_payment_charge_id
 
-    price_now = await get_minute_price_per_minute() * 3
+
     amount = int(payment_info.total_amount)
 
 
-    expected_payload = f"premium_donation_{price_now}_stars"
+    amount_when_created = await get_amount_when_created(telegram_charge_id)
 
+    expected_payload = f"premium_donation_{amount_when_created}_stars"
 
 
     await save_payment(
         user_id,
         payload,
         amount,
-        currency,
+        amount_when_created=amount_when_created,
+        currency=currency,
         status='verifying',
         telegram_payment_charge_id=telegram_charge_id,
         provider_payment_charge_id=provider_charge_id
@@ -123,7 +144,7 @@ async def process_successful_payment(message: types.Message):
 
 
 
-    if payload != expected_payload or amount != price_now or currency != 'XTR':
+    if payload != expected_payload or amount != amount_when_created or currency != 'XTR':
         logger.info(f"Something is wrong with the user's payment.: {user_id}. We are got from user: {amount}, Currency: {payment_info.currency}")
 
 

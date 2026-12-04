@@ -14,7 +14,7 @@ class ShopMinutePrice(SingletonModel):
     price = models.IntegerField(
         blank=True,
         default=1,
-        verbose_name='Price per minute in Stars (updated within 3 minutes)'
+        verbose_name='Package price 3 minutes'
     )
 
 
@@ -78,13 +78,18 @@ async def shop_not_work():
 
 
 class Payments(models.Model):
-    user_id = models.OneToOneField(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
+    telegram_payment_charge_id = models.CharField(max_length=255, unique=True)
+    provider_payment_charge_id = models.CharField(max_length=255)
+
+
+    user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
     payload = models.CharField(max_length=255, verbose_name='Payload')
     amount = models.IntegerField(verbose_name='Amount')
+    amount_when_created = models.IntegerField(verbose_name='The amount that was specified when creating the invoice')
     currency = models.CharField(max_length=10, verbose_name='Currency')
     status = models.CharField(max_length=255, default='pending')
-    telegram_payment_charge_id = models.CharField(max_length=255)
-    provider_payment_charge_id = models.CharField(max_length=255)
+
+    created_at = models.DateTimeField(auto_created=True, verbose_name='Invoice creation date')
 
 
 
@@ -94,10 +99,11 @@ class Payments(models.Model):
 
 
 
-async def save_payment(user_id, payload, amount, currency, status, telegram_payment_charge_id, provider_payment_charge_id):
+async def save_payment(user_id, payload, amount, amount_when_created, currency, status, telegram_payment_charge_id, provider_payment_charge_id):
     await Payments.objects.filter(user_id=user_id).acreate(
         payload=payload,
         amount=amount,
+        amount_when_created=amount_when_created,
         currency=currency,
         status=status,
         telegram_payment_charge_id=telegram_payment_charge_id,
@@ -108,3 +114,9 @@ async def save_payment(user_id, payload, amount, currency, status, telegram_paym
 
 async def update_status_payment(payload, status):
     await Payments.objects.filter(payload=payload).aupdate(status=status)
+
+
+
+async def get_amount_when_created(telegram_payment_charge_id):
+    data = await Payments.objects.filter(telegram_payment_charge_id=telegram_payment_charge_id).aget()
+    return data.amount_when_created

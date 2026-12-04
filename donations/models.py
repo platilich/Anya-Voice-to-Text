@@ -48,7 +48,7 @@ async def get_donation_price():
 
 
 class DonationTransactions(models.Model):
-    user_id = models.OneToOneField(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
+    user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
     payload = models.CharField(max_length=255, verbose_name='Payload')
     amount = models.IntegerField(verbose_name='Amount')
     currency = models.CharField(max_length=10, verbose_name='Currency')

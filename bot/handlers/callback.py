@@ -114,7 +114,7 @@ async def quality_selected(callback: CallbackQuery):
 
 
         if path == 'error':
-            await status.edit_text(downloaded_content_text, parse_mode='HTML')
+            await status.edit_text(something_went_wrong_text, parse_mode='HTML')
             return
 
 
@@ -130,11 +130,13 @@ async def quality_selected(callback: CallbackQuery):
 
         # --- send like video ---
         else:
+            response = downloaded_content_text.replace('{height}', height)
+
             await callback.message.answer_video(
                 FSInputFile(path),
                 width=video_width,
                 height=video_height,
-                caption=downloaded_content_text,
+                caption=response,
                 parse_mode='HTML')
 
 

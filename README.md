@@ -13,11 +13,11 @@ This guide shows how to run the bot and the Django admin on a Linux server.
 
 ## ✨ Features
 
-- Voice message / Video notes → text
-- The summarize button (if the voice message contains more than 50 words)
-- Limits + Plus (Telegram Stars)
-- Django admin (texts, Gemini keys)
-
+- Voice message / video recording → text
+- Summary button (if the voice message contains more than 50 words)
+- Limits + Shop (buy minutes for voice messages for stars)
+- Download videos from YouTube, X, Instagram, Vimeo, TikTok, Twitch, Reddit, VK
+- Django Admin (texts, Gemini keys)
 ---
 
 ## 📸 Screenshots
@@ -59,7 +59,7 @@ Change `username` and `your_server_ip` to your data.
 
 ```bash
 sudo apt update && sudo apt upgrade -y
-sudo apt install -y python3 python3-venv python3-pip git
+sudo apt install -y python3 python3-venv python3-pip git ffmpeg
 ```
 
 ### Cloudflared (HTTPS for admin)

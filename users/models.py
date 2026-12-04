@@ -93,12 +93,13 @@ async def user_banned(user, user_id: int):
 async def spend_seconds(user_id: int, seconds: int):
     data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
+    if seconds < 10:
+        seconds = 10
+
+
     if data.seconds_balance - seconds < 0:
         return
 
-
-    if seconds < 10:
-        seconds = 10
 
     await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') - seconds)
 
