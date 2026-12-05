@@ -1,3 +1,4 @@
+# --- deleting invoice messages, after 60 seconds in command /shop ---
 async def delete(message, msgs):
     for msg in msgs:
         try:

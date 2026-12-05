@@ -58,11 +58,12 @@ def parse_referrer_id(raw_friend_id, user_id: int) -> int | None:
 async def check_user(**kwargs):
     message = kwargs.get('message')
 
-    user_id = int(message.from_user.id)
+    user_id = message.from_user.id
     owner_url_user_id = parse_referrer_id(kwargs.get('owner_url_user_id'), user_id)
     name = message.from_user.first_name
     nickname = message.from_user.username
     is_bot = message.from_user.is_bot
+
 
 
     # --- skip flooded human messages before touching the database ---
@@ -71,9 +72,10 @@ async def check_user(**kwargs):
         return 'bad'
 
 
+
     user, created = await save_or_update_user(user_id, name, nickname)
 
-    if await user_banned(user, user_id):
+    if await user_banned(user_id):
         logger.info(f'user {user_id} banned, skip')
         return 'bad'
 

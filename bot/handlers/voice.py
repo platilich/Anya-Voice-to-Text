@@ -18,7 +18,7 @@ from bot.messages.rejection_messages import (failed_downloaded_file,
                                             gemini_limits,
                                             send_message_little_longer,
                                             notify_admin_no_keys,
-                                            gemini_limits_or_failed                                    )
+                                            gemini_limits_or_failed)
 
 from users.models import increase_count_recognise
 from collections import defaultdict

@@ -27,7 +27,7 @@ class ShopMinutePrice(SingletonModel):
 
 
 
-async def get_minute_price_per_minute():
+async def get_minute_price_package():
     # --- if the value is in the cache, we return it ---
     if "price" in cache:
         return cache["price"]
@@ -44,7 +44,7 @@ async def get_minute_price_per_minute():
 
 
 
-
+# --- shop status ---
 class ShopStatus(SingletonModel):
     shop_turn_off = models.BooleanField(
         default=True,
@@ -61,6 +61,7 @@ class ShopStatus(SingletonModel):
 
 
 
+
 async def shop_not_work():
     # --- getting a new value from the database ---
     if 'shop_status' in cache:
@@ -74,13 +75,10 @@ async def shop_not_work():
 
     return cache['shop_status']
 
-
-
-
+# --- payment history ---
 class Payments(models.Model):
     telegram_payment_charge_id = models.CharField(max_length=255, unique=True)
     provider_payment_charge_id = models.CharField(max_length=255)
-
 
     user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
     payload = models.CharField(max_length=255, verbose_name='Payload')
@@ -98,7 +96,7 @@ class Payments(models.Model):
         return self.user_id
 
 
-
+# --- saving payment ---
 async def save_payment(user_id, payload, amount, amount_when_created, currency, status, telegram_payment_charge_id, provider_payment_charge_id):
     await Payments.objects.filter(user_id=user_id).acreate(
         payload=payload,
@@ -111,10 +109,9 @@ async def save_payment(user_id, payload, amount, amount_when_created, currency, 
     )
 
 
-
+# --- updating status v
 async def update_status_payment(payload, status):
     await Payments.objects.filter(payload=payload).aupdate(status=status)
-
 
 
 async def get_amount_when_created(telegram_payment_charge_id):

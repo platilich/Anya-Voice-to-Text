@@ -86,7 +86,6 @@ INSTALLED_APPS = [
     'bot_content',
     'broadcast_manage',
     'shop',
-    'donations',
     'transcription',
     'bot_config',
     'referrals',

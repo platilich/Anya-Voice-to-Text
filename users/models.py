@@ -16,8 +16,8 @@ class TelegramBotUser(models.Model):
 
     is_banned = models.BooleanField(default=False, verbose_name='Is banned')
 
-    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
-    limits_download = models.IntegerField(default=60, verbose_name='')
+    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance') # up to 600 seconds
+    balance_download = models.IntegerField(default=180, verbose_name='The number of minutes of video a person can download in a day.')
     count_recognise = models.PositiveIntegerField(default=0, verbose_name='Number of recognise voice messages into text')
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
@@ -74,7 +74,7 @@ async def change_status_banned(user_id: int, is_banned: bool):
 
 
 
-async def user_banned(user, user_id: int):
+async def user_banned(user_id: int):
     if f'{user_id}_status' in cache:
         return cache[f'{user_id}_status']
 
@@ -125,3 +125,30 @@ async def not_enough_seconds(user_id: int, seconds: int):
 async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
     balance, created = await TelegramBotUser.objects.filter(user_id=user_id).aget_or_create(user_id=user_id, defaults={"seconds_balance": 180})
     return balance.seconds_balance
+
+
+
+# --- limits_download ---
+async def get_balance_download_for_profile(user_id: int):
+    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    hours = data.balance_download // 60
+    minutes = data.balance_download // 60
+
+    return f'{hours}:{minutes}'
+
+
+
+async def not_enough_minutes_to_download(user_id: int, duration_video):
+    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+    user_have_minutes = data.balance_download
+
+    if (user_have_minutes - duration_video) == 0:
+        return True
+
+    return False
+
+
+
+async def spend_limit(user_id: int, duration_video: int):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(balance_download=F('balance_download') - duration_video)

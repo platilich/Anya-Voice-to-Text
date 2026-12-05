@@ -7,7 +7,7 @@ from bot.keyboards.create_keyboard import keyboard_shop
 from bot.utils.uploader_img import get_image
 
 from shop.models import (
-    shop_not_work, get_minute_price_per_minute, save_payment,
+    shop_not_work, get_minute_price_package, save_payment,
     update_status_payment, get_amount_when_created)
 
 from users.models import add_seconds
@@ -44,11 +44,11 @@ async def shop(message: types.Message):
 
     text_title = data.invoice_title
     text_description = data.invoice_description
-    image_shop = data.image
+    image_shop = data.image_invoice
 
 
     # --- getting the current subscription price ---
-    price_per_one_minute = await get_minute_price_per_minute()
+    price_per_one_minute = await get_minute_price_package()
 
 
     # --- sending a photo ---
@@ -203,8 +203,9 @@ async def process_successful_payment(message: types.Message):
     # --- sending thanks for the purchase ---
     try:
         data = await get_texts(ShopTexts)
-
         response = data.success_bought.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
+
+        await get_image(data.image_success_purchase)
         await message.answer(response)
 
 

@@ -18,6 +18,7 @@ router = Router(name='command_start')
 @router.message(Command("start"))
 async def cmd_start(message: types.Message, command: CommandObject):
     name = message.from_user.first_name
+    user_id = message.from_user.id
     owner_url_user_id = command.args
 
 

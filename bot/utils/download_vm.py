@@ -4,12 +4,22 @@ import yt_dlp
 from logger import logger
 
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 TEMP_DIR = "temp"
 os.makedirs(BASE_DIR / TEMP_DIR, exist_ok=True)
+
+
+
+async def get_video_duration_minutes(url: str):
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True}
+
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=False)
+
+    seconds = info.get("duration")
+    return seconds // 60 if seconds is not None else None
 
 
 

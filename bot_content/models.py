@@ -2,6 +2,7 @@ from django.db import models
 from solo.models import SingletonModel
 
 
+
 # Create your models here.
 class StartContent(SingletonModel):
     image = models.ImageField(upload_to='added/', default='default/instruction.jpeg', verbose_name='The image appears when using the /start command')
@@ -60,9 +61,16 @@ class ProfileMessages(SingletonModel):
     )
 
 
-    left_seconds = models.TextField(
+    left_usage_transcription = models.TextField(
         max_length=255,
-        default='🕓 Balance: {left_seconds} seconds',
+        default='🕓 Balance: {left_seconds} seconds for voice messages/video notes',
+        verbose_name='Balance left (seconds)'
+    )
+
+
+    left_usage_downloading = models.TextField(
+        max_length=255,
+        default='🕓 Balance: {left_minutes} seconds',
         verbose_name='Balance left (seconds)'
     )
 
@@ -131,7 +139,7 @@ class PrivacyContent(SingletonModel):
 
 # --- texts for invoicing and successful payments ---
 class ShopTexts(SingletonModel):
-    image = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='Image displayed in the command /shop')
+    image_invoice = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='Image displayed in the command /shop')
 
     invoice_title = models.TextField(
         max_length=255,
@@ -163,6 +171,9 @@ class ShopTexts(SingletonModel):
         verbose_name='Price change or currency mismatch notice',
 
     )
+
+
+    image_success_purchase = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name='Image displayed when success purchase')
 
 
     refund_payment = models.TextField(
@@ -412,6 +423,7 @@ class TextsReferenceLinks(SingletonModel):
     # --- for owner link ---
     ref_link_success_new_user_image = models.ImageField(upload_to='added/', default='default/free_minutes.jpeg', verbose_name='Image for the invited new user')
 
+
     ref_link_success_owner = models.TextField(
         max_length=255,
         default='✨ Your friend, {name}, followed the link! You both get 3 minutes! ✨',
@@ -432,6 +444,12 @@ class TextsReferenceLinks(SingletonModel):
 
 
 class DownloadMediaContent(SingletonModel):
+    invalid_link = models.TextField(
+        max_length=255,
+        default='Send a url in format: ',
+        verbose_name='Error message for an invalid link'
+    )
+
     downloading_content_text = models.TextField(
         max_length=255,
         default='<b>⬇ Downloading</b>',

@@ -6,11 +6,13 @@ from users.models import delete_account
 
 from bot.services.cutback import make_text_shorter
 from bot.logger import logger
-from bot.utils.download_vm import download_external
+from bot.utils.download_vm import download_external, get_video_duration_minutes
 from bot.handlers.url import pending_urls
 from bot.utils.cleanup import remove_temp_files
 import asyncio
 import html
+import os
+from users.models import not_enough_minutes_to_download
 
 
 
@@ -83,7 +85,11 @@ async def handler_delete(callback: CallbackQuery):
 async def quality_selected(callback: CallbackQuery):
     logger.info('got callback touch')
 
+
+    user_id = callback.from_user.id
+
     await callback.answer()
+
 
 
     # --- getting texts ---
@@ -98,6 +104,19 @@ async def quality_selected(callback: CallbackQuery):
     # --- getting url from list ---
     url = pending_urls.pop(callback.from_user.id, None)
     height = callback.data.removeprefix("selection_").removesuffix("p")
+
+
+    duration_video = await get_video_duration_minutes(url)
+    logger.info(duration_video)
+
+    if duration_video is None:
+        await callback.message.answer('Видео не доступно. Проверьте доступность видео. Важно мы не может скачивать прямые трансляции')
+        return
+
+
+    if await not_enough_minutes_to_download(user_id, int(duration_video)):
+        await callback.message.answer('у вас на балансе не достаточно минут для скачивания этого видео, подождите до завтра, завтра мы начислим дополнительное время')
+        return
 
 
 
@@ -122,6 +141,14 @@ async def quality_selected(callback: CallbackQuery):
             await status.edit_text(quality_is_not_available_text, parse_mode='HTML')
             return
 
+
+
+        size_bytes = os.path.getsize(path)
+        logger.info(f"size: {size_bytes / 1_000_000:.1f} MB")
+
+        if size_bytes > 50_000_000:
+            await callback.message.answer('Файл слишком большой мы не может отправить по Telegram')
+            return
 
         # --- if audio, send like audio ---
         if height == 'mp3':
