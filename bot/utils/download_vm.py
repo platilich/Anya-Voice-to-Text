@@ -12,14 +12,14 @@ os.makedirs(BASE_DIR / TEMP_DIR, exist_ok=True)
 
 
 
-async def get_video_duration_minutes(url: str):
+async def get_video_size_mb(url: str):
     opts = {"quiet": True, "no_warnings": True, "skip_download": True}
 
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
 
-    seconds = info.get("duration")
-    return seconds // 60 if seconds is not None else None
+    size = info.get("filesize") or info.get("filesize_approx")
+    return round(size / (1024 * 1024), 2) if size is not None else None
 
 
 

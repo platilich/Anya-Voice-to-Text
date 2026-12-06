@@ -143,10 +143,10 @@ async def not_enough_minutes_to_download(user_id: int, duration_video):
     data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
     user_have_minutes = data.balance_download
 
-    if (user_have_minutes - duration_video) == 0:
-        return True
+    if (user_have_minutes - duration_video) >= 0:
+        return False
 
-    return False
+    return True
 
 
 

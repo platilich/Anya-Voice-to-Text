@@ -6,20 +6,19 @@ from users.models import delete_account
 
 from bot.services.cutback import make_text_shorter
 from bot.logger import logger
-from bot.utils.download_vm import download_external, get_video_duration_minutes
+from bot.utils.download_vm import download_external
 from bot.handlers.url import pending_urls
 from bot.utils.cleanup import remove_temp_files
 import asyncio
 import html
 import os
-from users.models import not_enough_minutes_to_download
 
 
 
 router = Router(name='callback')
 
 
-
+# --- all callbacks ---
 @router.callback_query(F.data == "summarize")
 async def handler_cut_back(callback: CallbackQuery):
     message_text = str(callback.message.text)
@@ -55,7 +54,6 @@ async def handler_cancel(callback: CallbackQuery):
 
     if callback.message:
         await callback.message.delete()
-
 
 
 
@@ -104,20 +102,6 @@ async def quality_selected(callback: CallbackQuery):
     # --- getting url from list ---
     url = pending_urls.pop(callback.from_user.id, None)
     height = callback.data.removeprefix("selection_").removesuffix("p")
-
-
-    duration_video = await get_video_duration_minutes(url)
-    logger.info(duration_video)
-
-    if duration_video is None:
-        await callback.message.answer('Видео не доступно. Проверьте доступность видео. Важно мы не может скачивать прямые трансляции')
-        return
-
-
-    if await not_enough_minutes_to_download(user_id, int(duration_video)):
-        await callback.message.answer('у вас на балансе не достаточно минут для скачивания этого видео, подождите до завтра, завтра мы начислим дополнительное время')
-        return
-
 
 
     # --- sending a status of downloading ---

@@ -1,7 +1,7 @@
 from django.db import models
 from cachetools import TTLCache
 from solo.models import SingletonModel
-
+from users.models import TelegramBotUser
 
 selected_models = TTLCache(maxsize=2, ttl=180)
 cache_text_transcription = TTLCache(maxsize=3, ttl=180)
@@ -40,14 +40,38 @@ async def get_selected_models(type_model: str):
     return data
 
 
+class UsersKeys(models.Model):
+    user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE)
+    api_key = models.CharField(max_length=255, verbose_name='Key API')
+    added_at = models.DateTimeField(auto_now_add=True, verbose_name='Added at')
 
 
-class GeminiAPI(models.Model):
+
+    def __str__(self):
+        return self.user_id
+
+
+
+
+async def add_new_key(user_id, key):
+    pass
+
+
+
+async def remove_key(user_id, id_key):
+    pass
+
+
+
+
+async def get_user_keys(user_id):
+    pass
+
+
+
+class MainGeminiKey(SingletonModel):
     name = models.CharField(max_length=30, verbose_name='Key name')
     api_key = models.CharField(max_length=255, verbose_name='Insert a spare API key (from aistudio.google.com)')
-    added_at = models.DateTimeField(auto_now_add=True)
-
-
 
 
     def __str__(self):
@@ -61,29 +85,18 @@ class GeminiAPI(models.Model):
 
 
 
-async def get_api_keys():
-    keys = []
-
-
-    async for key in GeminiAPI.objects.all():
-        keys.append(key.api_key)
-
+async def get_api_key():
+    data = await MainGeminiKey.objects.aget()
 
     # --- returning the keys in the dictionary ---
-    return keys
-
+    return data.api_key
 
 
 
 async def no_api_keys():
-    keys = []
+    data = await MainGeminiKey.objects.aget()
 
-
-    async for key in GeminiAPI.objects.all():
-        keys.append(key.api_key)
-
-
-    if len(keys) == 0:
+    if data.api_key is None:
         return True
 
 

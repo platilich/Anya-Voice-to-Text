@@ -80,7 +80,6 @@ async def check_user(**kwargs):
         return 'bad'
 
 
-
     if not created:
         changed_fields = []
         if user.name != name:
@@ -107,9 +106,11 @@ async def check_user(**kwargs):
 
 
         # --- add seconds new user, and friend which invited
+        # count_minutes_for_owner_link, seconds_for_owner
         seconds_for_user = await get_count_minutes('count_minutes_new_user')
-        seconds_for_owner = await get_count_minutes('count_minutes_for_owner_link')
+        seconds_for_owner = await get_count_minutes('count_minutes_for_owner')
 
+        #@--- seconds --- skfja  print('hello worpd
 
 
         await add_seconds(user_id, seconds=int(seconds_for_user))
