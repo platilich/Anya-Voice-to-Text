@@ -10,7 +10,7 @@ from bot.utils.cleanup import remove_temp_files
 import os
 from bot.utils.uploader_img import get_image, cache_image_id
 from bot_content.models import ProfileMessages, StartContent
-from bot.keyboards.create_keyboard import profile_keyboard, home_keyboard
+from bot.keyboards.create_keyboard import profile_keyboard, home_keyboard, deleting_account_keyboard
 from aiogram import Router, F, types
 from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop, keyboard_back
@@ -97,7 +97,7 @@ async def handler_profile(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
-    await callback.answer(cache_time=0)
+    await callback.answer()
 
 
 
@@ -111,15 +111,14 @@ async def handler_profile(callback: CallbackQuery):
 
     # --- path ---
     data = await get_texts(ProfileMessages)
-    image = await get_image(data.image)
-
+    #image = await get_image(data.image)
 
 
     logger.info(f'текст для отображение: {message_text}')
 
 
     sent = await callback.message.edit_caption(
-        photo=image,
+        #photo=image,
         caption=message_text,
         parse_mode='HTML',
         reply_markup=keyboard,
@@ -127,9 +126,32 @@ async def handler_profile(callback: CallbackQuery):
     )
 
 
-    await cache_image_id(image, sent)
 
 
+
+@router.callback_query(F.data == 'delete_account')
+async def delete_profile(callback: CallbackQuery):
+    keyboard = await deleting_account_keyboard()
+
+
+
+    await callback.message.edit_caption(
+        caption='Are you sure you want to delete the account?',
+        reply_markup=keyboard
+
+    )
+
+
+
+@router.callback_query(F.data == 'delete_account_sure')
+async def delete_account_sure(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    await callback.message.edit_caption(
+        caption='Your account has been deleted, and all Your data has been removed.'
+    )
+
+    await delete_account(user_id)
 
 
 
@@ -312,9 +334,9 @@ async def quality_selected(callback: CallbackQuery):
 
         # --- send like video ---
         else:
-            response = downloaded_content_text.replace('{height}', height)
+            response = downloaded_content_text.replace('(height)', height)
 
-            await callback.message.send_document(
+            await callback.message.send_vodeo(
                 FSInputFile(path),
                 width=video_width,
                 height=video_height,

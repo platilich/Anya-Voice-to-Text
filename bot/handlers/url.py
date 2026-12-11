@@ -24,7 +24,7 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
 
 
 
-@router.message(F.text)
+@router.message(F.text.startswith('https://'))
 async def text_handler(message: Message):
     user_id = int(message.from_user.id)
     url = str(message.text)

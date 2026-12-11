@@ -9,7 +9,6 @@ from bot_content.models import (
 async def home_keyboard():
     btn_profile = InlineKeyboardButton(text='Profile', callback_data='btn_profile')
     btn_shop = InlineKeyboardButton(text='Shop', callback_data='shop')
-    btn_download = InlineKeyboardButton(text='Download media', callback_data='download')
     btn_about = InlineKeyboardButton(text='How it works?', callback_data='about')
 
 
@@ -17,7 +16,7 @@ async def home_keyboard():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [btn_profile, btn_shop],
-            [btn_download, btn_about]
+            [btn_about]
         ]
     )
 
@@ -27,7 +26,7 @@ async def home_keyboard():
 
 
 async def profile_keyboard(user_id):
-    btn_copy = InlineKeyboardButton(text='Copy refferal link', copy_text=CopyTextButton(text=f'https://t.me/anya_voice_to_text_bot?start={user_id}'))
+    btn_copy = InlineKeyboardButton(text='Copy ref link', copy_text=CopyTextButton(text=f'https://t.me/anya_voice_to_text_bot?start={user_id}'))
     btn_delete_account = InlineKeyboardButton(text='Delete account', callback_data='delete_account')
     btn_back = InlineKeyboardButton(text='Back', callback_data='back')
 
@@ -156,6 +155,21 @@ async def keyboard_back():
 
     return keyboard
 
+
+
+async def deleting_account_keyboard():
+    btn_delete = InlineKeyboardButton(text='Delete', callback_data='delete_account_sure')
+    btn_back = InlineKeyboardButton(text='Cancel', callback_data='btn_profile')
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_delete],
+            [btn_back]
+        ]
+    )
+
+
+    return keyboard
 
 
 # --- keyboard choice ---

@@ -14,88 +14,10 @@ from users.models import add_seconds
 from bot_content.models import get_texts, ShopTexts
 
 import html
-import asyncio
-from bot.utils.delete_invoices import delete
-
 
 router = Router(name='command_shop')
 
 
-
-@router.message(Command("shop"))
-async def shop(message: types.Message):
-    logger.info('command /shop')
-
-    user_id = message.from_user.id
-
-    if await check_user(message=message) == 'bad':
-        return
-
-
-    if await shop_not_work():
-        return
-
-
-    logger.info(f'send invoice pro | {message.from_user.id}')
-
-    # --- getting texts from models ---
-    data = await get_texts(ShopTexts)
-
-
-    text_title = data.invoice_title
-    text_description = data.invoice_description
-    image_shop = data.image_invoice
-
-
-    # --- getting the current subscription price ---
-    price_per_one_minute = await get_minute_price_package()
-
-
-    # --- sending a photo ---
-    photo = await get_image(image_shop)
-    invoice_msg_photo = await message.answer_photo(photo=photo)
-
-
-    # --- sending a invoice ---
-    keyboard = await keyboard_shop()
-
-
-    current_price = price_per_one_minute * 3
-    payload = f"premium_donation_{current_price}_stars"
-
-    prices = [types.LabeledPrice(label=text_title, amount=current_price)]
-
-
-    # --- sending a message ---
-    invoice_msg_message = await message.answer_invoice(
-        title=f"Project Support ({current_price} Stars)",
-        description=text_description,
-        payload=payload,
-        provider_token="",
-        currency="XTR",
-        prices=prices,
-        start_parameter="get-premium",
-        reply_markup=keyboard,
-    )
-
-
-    # --- saving invoice ---
-    await save_payment(
-        user_id=user_id,
-        payload=payload,
-        amount=current_price,
-        amount_when_created=price_per_one_minute,
-        currency="XTR",
-        status="pending",
-        telegram_payment_charge_id=None,
-        provider_payment_charge_id=None,
-    )
-
-
-    await asyncio.sleep(60)
-    await delete(message, msgs=[invoice_msg_photo, invoice_msg_message])
-
-    await update_status_payment(payload=payload, status='overdue')
 
 
 # --- PreCheckoutQuery ---
