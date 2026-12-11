@@ -75,9 +75,10 @@ async def shop_not_work():
 
     return cache['shop_status']
 
+
 # --- payment history ---
 class Payments(models.Model):
-    telegram_payment_charge_id = models.CharField(max_length=255, unique=True)
+    telegram_payment_charge_id = models.CharField(null=True, max_length=255, unique=True)
     provider_payment_charge_id = models.CharField(max_length=255)
 
     user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE, verbose_name='ID')
@@ -87,7 +88,7 @@ class Payments(models.Model):
     currency = models.CharField(max_length=10, verbose_name='Currency')
     status = models.CharField(max_length=255, default='pending')
 
-    created_at = models.DateTimeField(auto_created=True, verbose_name='Invoice creation date')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Invoice creation date')
 
 
 
@@ -98,7 +99,8 @@ class Payments(models.Model):
 
 # --- saving payment ---
 async def save_payment(user_id, payload, amount, amount_when_created, currency, status, telegram_payment_charge_id, provider_payment_charge_id):
-    await Payments.objects.filter(user_id=user_id).acreate(
+    await Payments.objects.acreate(
+        user_id_id=user_id,
         payload=payload,
         amount=amount,
         amount_when_created=amount_when_created,

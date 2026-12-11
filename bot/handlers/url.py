@@ -7,7 +7,6 @@ import asyncio
 from bot.middlewares.filters import check_user
 from bot_content.models import get_texts, DownloadMediaContent
 from bot.utils.download_vm import get_video_size_mb
-from users.models import not_enough_minutes_to_download
 
 
 
@@ -41,7 +40,7 @@ async def text_handler(message: Message):
 
     size_video = await get_video_size_mb(url)
 
-
+    """
     if size_video is None:
         await message.answer('не получилось получить доступн к данной ссылке, попробуйте что нибудь другое')
         return
@@ -54,7 +53,7 @@ async def text_handler(message: Message):
     if await not_enough_minutes_to_download(user_id, int(size_video)):
         await message.answer('у вас на балансе не достаточно количество мб для скачивания этого видео, подождите до завтра, завтра мы начислим мб')
         return
-
+    """
 
     logger.info(size_video)
 

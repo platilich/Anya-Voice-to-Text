@@ -19,7 +19,6 @@ import django
 django.setup()
 
 from aiogram import Bot, Dispatcher
-from aiogram.types import FSInputFile
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from users.models import get_all_users, add_seconds

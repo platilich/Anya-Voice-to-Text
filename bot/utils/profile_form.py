@@ -18,7 +18,7 @@ async def profile_message(user_id: int, name: str):
 
 
     v_minutes, v_seconds = divmod(max(0, int(left_minutes_for_transcription)), 60)
-    d_minutes, d_seconds = divmod(max(0, int(left_minutes_for_download)), 60)
+    # d_minutes, d_seconds = divmod(max(0, int(left_minutes_for_download)), 60)
 
 
     data = await get_texts(ProfileMessages)
@@ -34,7 +34,7 @@ async def profile_message(user_id: int, name: str):
 
     # --- user's limits ---
     voice_time_left = data.left_usage_transcription.replace('{left_seconds}', f'{v_minutes}:{v_seconds:02d} minutes')
-    download_time_left = data.left_usage_download.replace('{left_minutes}', f'{d_minutes}:{d_seconds:02d} minutes')
+    # download_time_left = data.left_usage_download.replace('{left_minutes}', f'{d_minutes}:{d_seconds:02d} minutes')
 
 
     # --- about updating limits ---
@@ -48,7 +48,7 @@ async def profile_message(user_id: int, name: str):
         profile_header,
         profile_statistic,
         voice_time_left,
-        download_time_left,
+        # download_time_left,
         about_limits,
         suggest
 

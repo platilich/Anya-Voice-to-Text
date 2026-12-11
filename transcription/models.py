@@ -41,32 +41,58 @@ async def get_selected_models(type_model: str):
 
 
 class UsersKeys(models.Model):
+    id = models.IntegerField(primary_key=True, unique=True)
     user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE)
     api_key = models.CharField(max_length=255, verbose_name='Key API')
     added_at = models.DateTimeField(auto_now_add=True, verbose_name='Added at')
 
 
 
+    class Meta:
+        verbose_name_plural = "Users keys"
+
+
     def __str__(self):
-        return self.user_id
+        return f'{self.user_id}'
 
 
 
 
 async def add_new_key(user_id, key):
-    pass
+    new_key = await UsersKeys.objects.filter(user_id=user_id).acreate(
+        user_id=user_id,
+        api_key=key
+
+    )
+
+    new_key.save()
 
 
 
-async def remove_key(user_id, id_key):
-    pass
-
+async def remove_key(id):
+    await UsersKeys.objects.filter(id=id).adelete()
 
 
 
 async def get_user_keys(user_id):
-    pass
+    data = []
 
+    async for row in UsersKeys.objects.filter(user_id=user_id).all():
+        data.append(row.api_key)
+
+
+    return data
+
+
+
+async def user_have_keys(user_id):
+    keys = await get_user_keys(user_id)
+
+    if len(keys) > 0:
+        return True
+
+
+    return False
 
 
 class MainGeminiKey(SingletonModel):
@@ -89,7 +115,7 @@ async def get_api_key():
     data = await MainGeminiKey.objects.aget()
 
     # --- returning the keys in the dictionary ---
-    return data.api_key
+    return [data.api_key]
 
 
 

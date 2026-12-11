@@ -1,18 +1,28 @@
-from aiogram import Router, F
 from aiogram.types import CallbackQuery, FSInputFile
 
-from bot_content.models import DeleteAccountContent, get_texts, DownloadMediaContent
+from bot_content.models import DeleteAccountContent, DownloadMediaContent
 from users.models import delete_account
-
+from bot.utils.profile_form import profile_message
 from bot.services.cutback import make_text_shorter
-from bot.logger import logger
 from bot.utils.download_vm import download_external
 from bot.handlers.url import pending_urls
 from bot.utils.cleanup import remove_temp_files
-import asyncio
-import html
 import os
+from bot.utils.uploader_img import get_image, cache_image_id
+from bot_content.models import ProfileMessages, StartContent
+from bot.keyboards.create_keyboard import profile_keyboard, home_keyboard
+from aiogram import Router, F, types
+from bot.logger import logger
+from bot.keyboards.create_keyboard import keyboard_shop, keyboard_back
+from bot.utils.uploader_img import get_image
 
+from shop.models import (get_minute_price_package, save_payment,
+    update_status_payment)
+
+from bot_content.models import get_texts, ShopTexts
+
+import html
+import asyncio
 
 
 router = Router(name='callback')
@@ -29,7 +39,7 @@ async def handler_cut_back(callback: CallbackQuery):
     await callback.message.edit_reply_markup(reply_markup=None)
 
     # --- answer on callback ---
-    await callback.answer()
+    await callback.answer(cache_time=0)
 
 
     logger.info('btn summarize pressed')
@@ -50,7 +60,7 @@ async def handler_cut_back(callback: CallbackQuery):
 async def handler_cancel(callback: CallbackQuery):
     logger.info('btn cancel was pressed')
 
-    await callback.answer()
+    await callback.answer(cache_time=0)
 
     if callback.message:
         await callback.message.delete()
@@ -62,10 +72,12 @@ async def handler_delete(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
+    await callback.answer(cache_time=0)
+
+
     logger.info(f'btn delete was pressed by: {user_id}')
 
 
-    await callback.answer()
     await delete_account(user_id)
 
 
@@ -79,14 +91,171 @@ async def handler_delete(callback: CallbackQuery):
 
 
 
+
+@router.callback_query(F.data == 'btn_profile')
+async def handler_profile(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    name = callback.from_user.first_name
+
+    await callback.answer(cache_time=0)
+
+
+
+    logger.info('получили нажатие')
+
+    # --- function for generating a message for /profile ---
+    message_text = await profile_message(user_id, name)
+
+    keyboard = await profile_keyboard(user_id)
+
+
+    # --- path ---
+    data = await get_texts(ProfileMessages)
+    image = await get_image(data.image)
+
+
+
+    logger.info(f'текст для отображение: {message_text}')
+
+
+    sent = await callback.message.edit_caption(
+        photo=image,
+        caption=message_text,
+        parse_mode='HTML',
+        reply_markup=keyboard,
+        disable_web_page_preview=True
+    )
+
+
+    await cache_image_id(image, sent)
+
+
+
+
+
+
+@router.callback_query(F.data == 'back')
+async def home(callback: CallbackQuery):
+    name = callback.from_user.first_name
+
+    await callback.answer(cache_time=0)
+
+
+    logger.critical('ПОЛУЧЛИ НАЖАТИЕ')
+
+
+
+    data = await get_texts(StartContent)
+    #instruction_image = await get_image(data.image)
+
+
+    response = data.start_text.replace('{name}', html.escape(name))
+
+
+    keyboard = await home_keyboard()
+
+    logger.info('sending a message to user...')
+
+    await callback.message.edit_caption(
+        caption=response,
+        #photo=instruction_image,
+        parse_mode='HTML',
+        reply_markup=keyboard
+    )
+
+
+
+
+@router.callback_query(F.data == 'shop')
+async def shop(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    await callback.answer(cache_time=0)
+
+
+
+    # --- getting texts from models ---
+    data = await get_texts(ShopTexts)
+
+
+    text_title = data.invoice_title
+    text_description = data.invoice_description
+    image_shop = data.image_invoice
+
+
+    # --- getting the current subscription price ---
+    price_per_one_minute = await get_minute_price_package()
+
+
+    # --- sending a photo ---
+    #photo = await get_image(image_shop)
+
+
+    # --- sending a invoice ---
+
+
+    current_price = price_per_one_minute * 3
+    payload = f"premium_donation_{current_price}_stars"
+
+
+
+    # --- создание ссылки с invoice
+    invoice_link = await callback.bot.create_invoice_link(
+        title=text_title,
+        description=text_description,
+        payload=payload,
+        provider_token="",
+        currency="XTR",
+        prices=[types.LabeledPrice(label=text_title, amount=current_price)],
+    )
+    # --- ---
+
+
+    keyboard = await keyboard_shop(invoice_link)
+
+
+    # --- sending a message ---
+    await callback.message.edit_caption(
+        caption=text_description,
+        #photo=photo,
+        reply_markup=keyboard,
+    )
+
+
+    # --- saving invoice ---
+    await save_payment(
+        user_id=user_id,
+        payload=payload,
+        amount=current_price,
+        amount_when_created=price_per_one_minute,
+        currency="XTR",
+        status="pending",
+        telegram_payment_charge_id=None,
+        provider_payment_charge_id='',
+    )
+
+
+
+@router.callback_query(F.data == 'about')
+async def about(callback: CallbackQuery):
+    await callback.answer(cache_time=0)
+
+    keyboard = await keyboard_back()
+
+    await callback.message.edit_caption(
+        caption='Мы используем Gemini API\nВы можете добавлять свои ключи\n...',
+        reply_markup=keyboard
+
+    )
+
+
 @router.callback_query(F.data.startswith("selection_"))
 async def quality_selected(callback: CallbackQuery):
     logger.info('got callback touch')
 
+    await callback.answer(cache_time=0)
 
-    user_id = callback.from_user.id
 
-    await callback.answer()
 
 
 
@@ -130,9 +299,11 @@ async def quality_selected(callback: CallbackQuery):
         size_bytes = os.path.getsize(path)
         logger.info(f"size: {size_bytes / 1_000_000:.1f} MB")
 
+        """
         if size_bytes > 50_000_000:
             await callback.message.answer('Файл слишком большой мы не может отправить по Telegram')
             return
+        """
 
         # --- if audio, send like audio ---
         if height == 'mp3':
@@ -143,7 +314,7 @@ async def quality_selected(callback: CallbackQuery):
         else:
             response = downloaded_content_text.replace('{height}', height)
 
-            await callback.message.answer_video(
+            await callback.message.send_document(
                 FSInputFile(path),
                 width=video_width,
                 height=video_height,

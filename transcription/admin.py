@@ -1,13 +1,23 @@
 from django.contrib import admin
-from .models import GeminiAPI, SelectedModels
+from .models import MainGeminiKey, SelectedModels, UsersKeys
 from solo.admin import SingletonModelAdmin
 
 
 # Register your models here.
-admin.site.register(GeminiAPI)
+class SingletonSimple(SingletonModelAdmin):
+    change_form_template = "admin/change_form.html"
 
 
 
 @admin.register(SelectedModels)
-class SelectedModels(SingletonModelAdmin):
-    change_form_template = "admin/change_form.html"
+class SelectedModels(SingletonSimple):
+    pass
+
+
+
+@admin.register(MainGeminiKey)
+class MainGeminiKey(SingletonSimple):
+    pass
+
+
+admin.site.register(UsersKeys)

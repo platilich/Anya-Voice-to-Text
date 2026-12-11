@@ -6,19 +6,16 @@ from bot_content.models import StartContent, TextsReferenceLinks, get_texts
 from bot.middlewares.filters import check_user
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
-
-
+from bot.keyboards.create_keyboard import home_keyboard
 
 
 router = Router(name='command_start')
 
 
 
-
 @router.message(Command("start"))
 async def cmd_start(message: types.Message, command: CommandObject):
     name = message.from_user.first_name
-    user_id = message.from_user.id
     owner_url_user_id = command.args
 
 
@@ -34,9 +31,8 @@ async def cmd_start(message: types.Message, command: CommandObject):
         return
 
 
-
-
     data = await get_texts(StartContent)
+    keyboard = await home_keyboard()
 
 
     # --- uploading images --
@@ -59,7 +55,8 @@ async def cmd_start(message: types.Message, command: CommandObject):
             await message.answer_photo(
                 photo=instruction_image,
                 caption=response,
-                parse_mode='HTML'
+                parse_mode='HTML',
+                reply_markup=keyboard
             )
 
 
@@ -79,6 +76,7 @@ async def cmd_start(message: types.Message, command: CommandObject):
             photo=free_minutes,
             caption=response,
             parse_mode='HTML',
+            reply_markup=keyboard
         )
 
         return
@@ -98,7 +96,8 @@ async def cmd_start(message: types.Message, command: CommandObject):
             await message.answer_photo(
                 caption=response,
                 photo=instruction_image,
-                parse_mode='HTML'
+                parse_mode='HTML',
+                reply_markup=keyboard
             )
 
         except Exception as e:

@@ -1,6 +1,10 @@
 from django.db import models
 from solo.models import SingletonModel
+from cachetools import TTLCache
 
+
+
+cache_texts = TTLCache(maxsize=10, ttl=300)
 
 
 # Create your models here.
@@ -489,6 +493,11 @@ class DownloadMediaContent(SingletonModel):
 
 
 async def get_texts(model):
+    if model in cache_texts:
+        return cache_texts[model]
+
     texts, created = await model.objects.aget_or_create(pk=1)
+
+    cache_texts[texts] = texts
 
     return texts

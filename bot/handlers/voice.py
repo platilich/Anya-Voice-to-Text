@@ -46,12 +46,12 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
 
 
 
-async def send_start_recognise(path: str):
+async def send_start_recognise(user_id, path: str):
     max_attempt = 3
 
 
     for attempt in range(1, max_attempt + 1):
-        result = await recognize(path)
+        result = await recognize(user_id, path)
 
         code = result[0]
         result = result[1]
@@ -143,10 +143,10 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
             # --- calling the function to recognize audio. path to function recognize: bot/utils/audio_recogniation.py
             if len(temp_files) > 1:
-                code, result = await send_start_recognise(temp_files[1])
+                code, result = await send_start_recognise(user_id, temp_files[1])
 
             else:
-                code, result = await send_start_recognise(temp_files[0])
+                code, result = await send_start_recognise(user_id, temp_files[0])
 
 
             logger.info(result)

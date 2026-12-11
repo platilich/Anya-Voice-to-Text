@@ -6,6 +6,44 @@ from bot_content.models import (
 
 
 # --- creating keyboard ---
+async def home_keyboard():
+    btn_profile = InlineKeyboardButton(text='Profile', callback_data='btn_profile')
+    btn_shop = InlineKeyboardButton(text='Shop', callback_data='shop')
+    btn_download = InlineKeyboardButton(text='Download media', callback_data='download')
+    btn_about = InlineKeyboardButton(text='How it works?', callback_data='about')
+
+
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_profile, btn_shop],
+            [btn_download, btn_about]
+        ]
+    )
+
+    return keyboard
+
+
+
+
+async def profile_keyboard(user_id):
+    btn_copy = InlineKeyboardButton(text='Copy refferal link', copy_text=CopyTextButton(text=f'https://t.me/anya_voice_to_text_bot?start={user_id}'))
+    btn_delete_account = InlineKeyboardButton(text='Delete account', callback_data='delete_account')
+    btn_back = InlineKeyboardButton(text='Back', callback_data='back')
+
+
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_copy, btn_delete_account],
+            [btn_back]
+        ]
+    )
+
+
+    return keyboard
+
+
 async def keyboard_summarize():
     data = await get_texts(TranscriptionContent)
 
@@ -60,21 +98,22 @@ async def keyboard_donate():
 
 
 
-async def keyboard_shop():
+async def keyboard_shop(invoice_link):
     data = await get_texts(ShopTexts)
 
     button_buy_title = data.button_buy
     button_terms = data.button_terms_title
 
 
-    pay = InlineKeyboardButton(text=str(button_buy_title), pay=True)
+    pay = InlineKeyboardButton(text=str(button_buy_title), url=str(invoice_link))
     terms = InlineKeyboardButton(text=str(button_terms), url='https://telegra.ph/Terms-of-Service--Refund-Policy-10-17')
+    btn_back = InlineKeyboardButton(text='Back', callback_data='back')
 
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
-            [pay],
-            [terms],
+            [pay, terms],
+            [btn_back],
         ]
     )
 
@@ -104,6 +143,18 @@ async def keyboard_delete_account():
 
     return keyboard
 
+
+async def keyboard_back():
+    btn_back = InlineKeyboardButton(text='Back', callback_data='back')
+
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [btn_back]
+        ]
+    )
+
+    return keyboard
 
 
 
