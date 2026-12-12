@@ -1,5 +1,5 @@
 from aiogram import Router, F, Bot, types
-from aiogram.types import ReactionTypeEmoji, FSInputFile
+from aiogram.types import ReactionTypeEmoji, FSInputFile, CallbackQuery
 import asyncio
 import html
 
@@ -22,7 +22,7 @@ from bot.messages.rejection_messages import (failed_downloaded_file,
 
 from users.models import increase_count_recognise
 from collections import defaultdict
-
+from bot.services.cutback import make_text_shorter
 
 from users.models import spend_seconds, add_seconds
 
@@ -244,3 +244,31 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
             except Exception as e:
                 logger.info(f"the user's temporary files could not be deleted: {e}")
+
+
+
+
+@router.callback_query(F.data == "summarize")
+async def handler_cut_back(callback: CallbackQuery):
+    message_text = str(callback.message.text)
+
+    logger.info('got a callback summarize')
+
+    # --- remove button ---
+    await callback.message.edit_reply_markup(reply_markup=None)
+
+    # --- answer on callback ---
+    await callback.answer()
+
+
+    logger.info('btn summarize pressed')
+    short_text = await make_text_shorter(message_text)
+
+
+
+    await callback.message.answer(
+        text=f'<blockquote>{html.escape(short_text)}</blockquote>',
+        parse_mode='HTML',
+        disable_web_page_preview=True
+
+    )

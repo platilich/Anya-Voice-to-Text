@@ -30,10 +30,8 @@ async def text_handler(message: Message):
     url = str(message.text)
 
 
-
-    if await check_user(message=message) == 'bad':
+    if await check_user(message=message) == 'spammer':
         return
-
 
 
     async with user_locks[user_id]:
@@ -43,4 +41,3 @@ async def text_handler(message: Message):
 
 
         await message.answer_audio(FSInputFile(path))
-

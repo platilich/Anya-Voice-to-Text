@@ -1,9 +1,11 @@
 from aiogram import Router, F, types
+from aiogram.types import CallbackQuery
 
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
+from bot.keyboards.create_keyboard import keyboard_shop
 
-from shop.models import save_payment, update_status_payment, get_amount_when_created
+from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
 from bot_content.models import get_texts, ShopTexts
 from users.models import add_seconds
 
@@ -14,6 +16,69 @@ import html
 
 router = Router(name='command_shop')
 
+
+
+@router.callback_query(F.data == 'shop')
+async def shop(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    await callback.answer(cache_time=0)
+
+
+
+    # --- getting texts from models ---
+    data = await get_texts(ShopTexts)
+
+
+    text_title = data.invoice_title
+    text_description = data.invoice_description
+
+
+    # --- getting the current subscription price ---
+    price_per_one_minute = await get_minute_price_package()
+
+
+
+
+    # --- sending a invoice ---
+    current_price = price_per_one_minute * 3
+    payload = f"premium_donation_{current_price}_stars"
+
+
+
+    # --- создание ссылки с invoice
+    invoice_link = await callback.bot.create_invoice_link(
+        title=text_title,
+        description=text_description,
+        payload=payload,
+        provider_token="",
+        currency="XTR",
+        prices=[types.LabeledPrice(label=text_title, amount=current_price)],
+    )
+    # --- ---
+
+
+    keyboard = await keyboard_shop(invoice_link)
+
+
+    # --- sending a message ---
+    await callback.message.edit_caption(
+        caption=text_description,
+        reply_markup=keyboard,
+    )
+
+
+    # --- saving invoice ---
+    await save_payment(
+        user_id=user_id,
+        payload=payload,
+        amount=current_price,
+        amount_when_created=price_per_one_minute,
+        currency="XTR",
+        status="pending",
+        telegram_payment_charge_id=None,
+        provider_payment_charge_id='',
+    )
 
 
 
