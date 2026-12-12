@@ -1,28 +1,22 @@
-from aiogram.types import CallbackQuery, FSInputFile
+from aiogram.types import CallbackQuery
 
-from bot_content.models import DeleteAccountContent, DownloadMediaContent
+from bot_content.models import DeleteAccountContent
 from users.models import delete_account
 from bot.utils.profile_form import profile_message
 from bot.services.cutback import make_text_shorter
-from bot.utils.download_vm import download_external
-from bot.handlers.url import pending_urls
-from bot.utils.cleanup import remove_temp_files
-import os
-from bot.utils.uploader_img import get_image, cache_image_id
 from bot_content.models import ProfileMessages, StartContent
 from bot.keyboards.create_keyboard import profile_keyboard, home_keyboard, deleting_account_keyboard
 from aiogram import Router, F, types
 from bot.logger import logger
 from bot.keyboards.create_keyboard import keyboard_shop, keyboard_back
-from bot.utils.uploader_img import get_image
 
-from shop.models import (get_minute_price_package, save_payment,
-    update_status_payment)
+from shop.models import get_minute_price_package, save_payment
 
 from bot_content.models import get_texts, ShopTexts
-
 import html
-import asyncio
+
+
+from transcription.models import get_user_keys
 
 
 router = Router(name='callback')
@@ -202,20 +196,15 @@ async def shop(callback: CallbackQuery):
 
     text_title = data.invoice_title
     text_description = data.invoice_description
-    image_shop = data.image_invoice
 
 
     # --- getting the current subscription price ---
     price_per_one_minute = await get_minute_price_package()
 
 
-    # --- sending a photo ---
-    #photo = await get_image(image_shop)
 
 
     # --- sending a invoice ---
-
-
     current_price = price_per_one_minute * 3
     payload = f"premium_donation_{current_price}_stars"
 
@@ -239,7 +228,6 @@ async def shop(callback: CallbackQuery):
     # --- sending a message ---
     await callback.message.edit_caption(
         caption=text_description,
-        #photo=photo,
         reply_markup=keyboard,
     )
 
@@ -271,89 +259,28 @@ async def about(callback: CallbackQuery):
     )
 
 
-@router.callback_query(F.data.startswith("selection_"))
-async def quality_selected(callback: CallbackQuery):
-    logger.info('got callback touch')
 
-    await callback.answer(cache_time=0)
+@router.callback_query(F.data == 'my_keys')
+async def show_user_keys(callback: CallbackQuery):
+    user_id = callback.from_user.id
 
+    await callback.answer()
 
+    keys = await get_user_keys(user_id)
 
-
-
-    # --- getting texts ---
-    data = await get_texts(DownloadMediaContent)
-
-    downloading_text = data.downloading_content_text
-    downloaded_content_text = data.downloaded_content_text
-    quality_is_not_available_text = data.quality_is_not_available
-    something_went_wrong_text = data.error_text
+    keyboard = await keyboard_back()
 
 
-    # --- getting url from list ---
-    url = pending_urls.pop(callback.from_user.id, None)
-    height = callback.data.removeprefix("selection_").removesuffix("p")
+    show_keys = ''
 
 
-    # --- sending a status of downloading ---
-    await callback.message.delete() # --- removing the quality selection ---
-    status = await callback.message.answer(downloading_text, parse_mode='HTML')
+    i = 1
 
+    for key in keys:
+        show_keys += f'\n{i}. {key}'
+        i += 1
 
-    path = None
-
-    try:
-        # --- we send the download in a separate stream ---
-        path, video_width, video_height = await asyncio.to_thread(download_external, url, height)
-
-
-        if path == 'error':
-            await status.edit_text(something_went_wrong_text, parse_mode='HTML')
-            return
-
-
-        if path == 'This quality is not available.':
-            await status.edit_text(quality_is_not_available_text, parse_mode='HTML')
-            return
-
-
-
-        size_bytes = os.path.getsize(path)
-        logger.info(f"size: {size_bytes / 1_000_000:.1f} MB")
-
-        """
-        if size_bytes > 50_000_000:
-            await callback.message.answer('Файл слишком большой мы не может отправить по Telegram')
-            return
-        """
-
-        # --- if audio, send like audio ---
-        if height == 'mp3':
-            await callback.message.answer_audio(FSInputFile(path))
-
-
-        # --- send like video ---
-        else:
-            response = downloaded_content_text.replace('(height)', height)
-
-            await callback.message.send_vodeo(
-                FSInputFile(path),
-                width=video_width,
-                height=video_height,
-                caption=response,
-                parse_mode='HTML')
-
-
-
-        await status.delete()
-
-
-
-    except Exception as e:
-        await status.edit_text(something_went_wrong_text, parse_mode='HTML')
-        logger.error(e)
-
-
-    finally:
-        if path is not None:
-            remove_temp_files([path])
+    await callback.message.edit_caption(
+        caption=f'Ваши ключи: {show_keys}\n\nДля удаления ключа: /delete_key ваш_ключ',
+        reply_markup=keyboard
+    )

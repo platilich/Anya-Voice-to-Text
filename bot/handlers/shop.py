@@ -1,19 +1,16 @@
 from aiogram import Router, F, types
-from aiogram.filters import Command
 
-from bot.middlewares.filters import check_user
 from bot.logger import logger
-from bot.keyboards.create_keyboard import keyboard_shop
 from bot.utils.uploader_img import get_image
 
-from shop.models import (
-    shop_not_work, get_minute_price_package, save_payment,
-    update_status_payment, get_amount_when_created)
-
-from users.models import add_seconds
+from shop.models import save_payment, update_status_payment, get_amount_when_created
 from bot_content.models import get_texts, ShopTexts
+from users.models import add_seconds
+
 
 import html
+
+
 
 router = Router(name='command_shop')
 

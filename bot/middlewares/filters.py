@@ -69,7 +69,7 @@ async def check_user(**kwargs):
     # --- skip flooded human messages before touching the database ---
     if not is_bot and await anti_flood(user_id):
         logger.info(f'user {user_id} flood, skip')
-        return 'bad'
+        return 'spammer'
 
 
 
@@ -77,7 +77,7 @@ async def check_user(**kwargs):
 
     if await user_banned(user_id):
         logger.info(f'user {user_id} banned, skip')
-        return 'bad'
+        return 'spammer'
 
 
     if not created:
@@ -96,7 +96,7 @@ async def check_user(**kwargs):
     # --- if the user is new and arrived via a referral link ---
     if owner_url_user_id is not None and created:
         if await already_was_invited(user_id, owner_url_user_id):
-            return 'old'
+            return False
 
 
         logger.info(f"issue: {user_id}, {owner_url_user_id} 180 seconds")
@@ -105,20 +105,16 @@ async def check_user(**kwargs):
         await increase_invited_users(owner_url_user_id)
 
 
-        # --- add seconds new user, and friend which invited
-        # count_minutes_for_owner_link, seconds_for_owner
+        # --- add seconds new user, and friend which invited ---
         seconds_for_user = await get_count_minutes('count_minutes_new_user')
         seconds_for_owner = await get_count_minutes('count_minutes_for_owner')
-
-        #@--- seconds --- skfja  print('hello worpd
-
 
         await add_seconds(user_id, seconds=int(seconds_for_user))
         await add_seconds(owner_url_user_id, seconds=int(seconds_for_owner))
 
 
-        return 'new'
+        return 'new_user_via_ref_link'
 
 
 
-    return 'old'
+    return False

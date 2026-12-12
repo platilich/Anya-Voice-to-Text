@@ -102,8 +102,7 @@ async def send_message_not_enough_seconds(message):
 
 
     # --- creating keyboard ---
-    url = f'https://t.me/anya_voice_to_text_bot?start={user_id}'
-    keyboard = await keyboard_copy(url)
+    keyboard = await keyboard_copy(user_id)
 
     # --- getting a text for message from limits text ---
     data = await get_texts(TranscriptionContent)

@@ -41,8 +41,7 @@ async def get_selected_models(type_model: str):
 
 
 class UsersKeys(models.Model):
-    id = models.IntegerField(primary_key=True, unique=True)
-    user_id = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE)
+    user = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE)
     api_key = models.CharField(max_length=255, verbose_name='Key API')
     added_at = models.DateTimeField(auto_now_add=True, verbose_name='Added at')
 
@@ -53,24 +52,24 @@ class UsersKeys(models.Model):
 
 
     def __str__(self):
-        return f'{self.user_id}'
+        return f'{self.user}'
 
 
 
 
 async def add_new_key(user_id, key):
-    new_key = await UsersKeys.objects.filter(user_id=user_id).acreate(
-        user_id=user_id,
+    user = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    await UsersKeys.objects.acreate(
+        user=user,
         api_key=key
 
     )
 
-    new_key.save()
 
 
-
-async def remove_key(id):
-    await UsersKeys.objects.filter(id=id).adelete()
+async def remove_key(api_key):
+    await UsersKeys.objects.filter(api_key=api_key).adelete()
 
 
 
