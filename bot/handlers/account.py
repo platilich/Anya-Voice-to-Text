@@ -1,18 +1,32 @@
+from aiogram import Router, F
 from aiogram.types import CallbackQuery
+
 from users.models import delete_account
 from bot.keyboards.account import build_delete_account_keyboard
-from aiogram import Router, F
+from bot.middlewares.filters import check_user
+from logger import logger
+
 
 
 router = Router(name='account')
 
 
+
 # --- all callbacks ---
 @router.callback_query(F.data == 'delete_account')
 async def delete_profile(callback: CallbackQuery):
+    await callback.answer()
+
+    user_id = callback.from_user.id
+    logger.info(f'a callback delete_account from: {user_id}')
+
+
+    if await check_user(user_id) == 'spammer':
+        logger.info(f'The user has been marked as spam: {user_id}')
+        return
+
+
     keyboard = await build_delete_account_keyboard()
-
-
 
     await callback.message.edit_caption(
         caption='Are you sure you want to delete the account?',
@@ -24,10 +38,21 @@ async def delete_profile(callback: CallbackQuery):
 
 @router.callback_query(F.data == 'delete_account_sure')
 async def delete_account_sure(callback: CallbackQuery):
+    await callback.answer()
+
     user_id = callback.from_user.id
+    logger.info(f'a callback delete_account_sure from: {user_id}')
+
+    if await check_user(user_id) == 'spammer':
+        logger.info('the user has been marked as spam')
+        return
+
+
+    await delete_account(user_id)
+
 
     await callback.message.edit_caption(
         caption='Your account has been deleted, and all Your data has been removed.'
     )
 
-    await delete_account(user_id)
+    logger.info(f'user {user_id} deleted account')

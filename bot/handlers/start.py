@@ -18,14 +18,16 @@ router = Router(name='start')
 async def cmd_start(message: Message, command: CommandObject):
     logger.info('got a command /start')
 
+
     name = message.from_user.first_name
+    user_id = message.from_user.id
     owner_url_user_id = command.args
 
 
     status_user = await check_user(message=message, owner_url_user_id=owner_url_user_id)
 
     if status_user == 'spammer':
-        logger.info('user is spammer, ignore)')
+        logger.info(f'user {user_id} is spammer, ignore)')
         return
 
 
@@ -105,6 +107,11 @@ async def cmd_start(message: Message, command: CommandObject):
 async def func_go_back(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
+
+
+    if await check_user(user_id):
+        logger.info(f'the user has been marked as spam: {user_id}')
+        return
 
 
 

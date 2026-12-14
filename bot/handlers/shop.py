@@ -8,7 +8,7 @@ from bot.keyboards.shop import build_shop_keyboard
 from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
 from bot_content.models import get_texts, ShopTexts
 from users.models import add_seconds
-
+from bot.middlewares.filters import check_user
 
 import html
 
@@ -20,10 +20,13 @@ router = Router(name='shop')
 
 @router.callback_query(F.data == 'go_shop')
 async def shop(callback: CallbackQuery):
+    await callback.answer()
+
     user_id = callback.from_user.id
 
-    await callback.answer(cache_time=0)
-
+    if await check_user(user_id):
+        logger.info(f'the user has been marked as spam: {user_id}')
+        return
 
 
     # --- getting texts from models ---

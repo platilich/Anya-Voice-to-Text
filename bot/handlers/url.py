@@ -31,6 +31,7 @@ async def text_handler(message: Message):
 
 
     if await check_user(message=message) == 'spammer':
+        logger.info(f'the user has been marked as spam: {user_id}. Handler text (startswitch https)')
         return
 
 

@@ -2,18 +2,15 @@ from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.types import CallbackQuery, Message
-from aiogram.filters import Command, CommandObject
 
 from bot_content.models import ProfileMessages
 from transcription.models import add_key, delete_key
 from bot.keyboards.profile import build_profile_keyboard, build_back_to_profile_keyboard
 from bot_content.models import get_texts
-from bot.middlewares.filters import check_user
 
 from utils.profile_form import profile_message
-from bot.logger import logger
-
-
+from bot.middlewares.filters import check_user
+from logger import logger
 
 router = Router(name='key')
 
@@ -25,17 +22,26 @@ class AddKey(StatesGroup):
 
 @router.callback_query(F.data == "go_add_key")
 async def start_add_key(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+
     await callback.answer()
+
+
+    if await check_user(user_id):
+        logger.info(f'the user has been marked as spam: {user_id}')
+        return
+
 
 
     keyboard = await build_back_to_profile_keyboard()
 
-
     await state.set_state(AddKey.waiting_for_key)
+
     prompt = await callback.message.edit_caption(
         caption="Отправьте API-ключ сообщением. Отменить можно кнопкой ниже.",
         reply_markup=keyboard,
     )
+
     await state.update_data(prompt_id=prompt.message_id)
     await callback.answer()
 
@@ -47,6 +53,15 @@ async def callback_delete_key(callback: CallbackQuery):
 
     user_id = callback.from_user.id
     name = callback.from_user.first_name
+
+    if await check_user(user_id):
+        logger.info(f'the user has been marked as spam: {user_id}')
+        return
+
+
+    logger.info(f'user: {user_id} deleted key')
+
+
 
     await delete_key(user_id)
 
@@ -74,9 +89,13 @@ async def receive_key(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
 
+
+
     key = message.text.strip()
     data = await state.get_data()
 
+
+    logger.info(f'user {user_id} added key')
 
 
     await add_key(user_id, key)

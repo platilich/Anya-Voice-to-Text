@@ -1,6 +1,5 @@
 from aiogram import F, Router
 from aiogram.types import CallbackQuery
-from aiogram.fsm.context import FSMContext
 
 
 from bot_content.models import get_texts, ProfileMessages
@@ -8,7 +7,7 @@ from bot.keyboards.profile import build_profile_keyboard
 
 from logger import logger
 from utils.profile_form import profile_message
-
+from bot.middlewares.filters import check_user
 
 
 router = Router(name='profile')
@@ -17,10 +16,14 @@ router = Router(name='profile')
 
 @router.callback_query(F.data.in_ ({'go_profile', 'go_back_to_profile'}))
 async def handler_profile(callback: CallbackQuery):
+    await callback.answer()
+
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
-    await callback.answer()
+    if await check_user(user_id):
+        logger.info(f'the user has been marked as spam: {user_id}')
+        return
 
 
 

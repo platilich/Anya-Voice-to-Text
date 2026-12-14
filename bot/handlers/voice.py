@@ -250,6 +250,16 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 @router.callback_query(F.data == "go_summarize")
 async def handler_cut_back(callback: CallbackQuery):
+    await callback.answer()
+
+    logger.info('callback go_summarize pressed')
+
+    user_id = callback.from_user.id
+
+    if await check_user(user_id):
+        logger.info(f'callback go_summarize. the user has been marked as spam: {user_id}.')
+        return
+
     message_text = str(callback.message.text)
 
     logger.info('got a callback summarize')
