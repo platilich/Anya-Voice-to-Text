@@ -3,6 +3,8 @@ from cachetools import TTLCache
 from solo.models import SingletonModel
 from users.models import TelegramBotUser
 
+
+
 selected_models = TTLCache(maxsize=2, ttl=180)
 cache_text_transcription = TTLCache(maxsize=3, ttl=180)
 
@@ -41,10 +43,9 @@ async def get_selected_models(type_model: str):
 
 
 class UsersKeys(models.Model):
-    user = models.ForeignKey(TelegramBotUser, on_delete=models.CASCADE)
+    user = models.OneToOneField(TelegramBotUser, on_delete=models.CASCADE)
     api_key = models.CharField(max_length=255, verbose_name='Key API')
     added_at = models.DateTimeField(auto_now_add=True, verbose_name='Added at')
-
 
 
     class Meta:
@@ -57,7 +58,7 @@ class UsersKeys(models.Model):
 
 
 
-async def add_new_key(user_id, key):
+async def add_key(user_id, key):
     user = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
     await UsersKeys.objects.acreate(
@@ -67,29 +68,30 @@ async def add_new_key(user_id, key):
     )
 
 
+async def delete_key(user_id):
+    user = await TelegramBotUser.objects.aget(user_id=user_id)
 
-async def remove_key(api_key):
-    await UsersKeys.objects.filter(api_key=api_key).adelete()
-
-
-
-async def get_user_keys(user_id):
-    data = []
-
-    async for row in UsersKeys.objects.filter(user_id=user_id).all():
-        data.append(row.api_key)
-
-
-    return data
+    await UsersKeys.objects.filter(user=user).adelete()
 
 
 
-async def user_have_keys(user_id):
-    keys = await get_user_keys(user_id)
+async def get_user_key(user_id):
+    try:
+        data = await UsersKeys.objects.aget(user_id=user_id)
 
-    if len(keys) > 0:
+
+    except UsersKeys.DoesNotExist:
+        return None
+
+    return data.api_key
+
+
+
+async def user_have_key(user_id):
+    key = await get_user_key(user_id)
+
+    if key is not None:
         return True
-
 
     return False
 

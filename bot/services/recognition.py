@@ -1,4 +1,4 @@
-from transcription.models import get_api_key, get_selected_models, user_have_keys, get_user_keys
+from transcription.models import get_api_key, get_selected_models, user_have_key, get_user_key
 from google import genai
 from bot.logger import logger
 from google.genai import errors
@@ -41,8 +41,8 @@ async def send_recognize(key: str, path: str, selected_model: str):
 
 async def recognize(user_id, path: str) :
     # --- getting api keys, if the user has keys, we use their keys; if not, we use our main key ---
-    if await user_have_keys(user_id):
-        keys = await get_user_keys(user_id)
+    if await user_have_key(user_id):
+        keys = await get_user_key(user_id)
         logger.info('The user has the keys, we’ll use them.')
 
     else:

@@ -5,27 +5,19 @@ from aiogram.types import CallbackQuery, Message
 from bot_content.models import DeleteAccountContent
 from users.models import delete_account
 from bot_content.models import StartContent
-from bot.keyboards.create_keyboard import home_keyboard, deleting_account_keyboard, keyboard_back_to_profile
+from bot.keyboards.create_keyboard import home_keyboard, deleting_account_keyboard, profile_keyboard
 from aiogram import Router, F
 from bot.logger import logger
-from bot.keyboards.create_keyboard import keyboard_back
 
-from bot_content.models import get_texts
+from bot_content.models import get_texts, ProfileMessages
 import html
-
-
-from transcription.models import get_user_keys, user_have_keys, add_new_key
-from aiogram.fsm.state import State, StatesGroup
-
+from bot.utils.profile_form import profile_message
 
 
 router = Router(name='callback')
 
 
 
-
-class AddKey(StatesGroup):
-    waiting_for_key = State()
 
 
 
@@ -123,49 +115,52 @@ async def home(callback: CallbackQuery):
 
 
 
-
-
-
-
-
-
-
-
-@router.callback_query(F.data == "add_key")
-async def start_add_key(callback: CallbackQuery, state: FSMContext):
+@router.callback_query(F.data == 'btn_add')
+async def callback_btn_add(callback: CallbackQuery):
     await callback.answer()
 
-    if await user_have_keys(callback.from_user.id):
-        await callback.message.edit_caption(caption="У вас уже есть ключ")
-        return
+
+    user_id = callback.from_user.id
+    name = callback.from_user.first_name
+
+    await callback.answer()
 
 
-    keyboard = await keyboard_back_to_profile()
 
-    await state.set_state(AddKey.waiting_for_key)
-    prompt = await callback.message.edit_caption(
-        caption="Отправьте API-ключ сообщением. Отменить можно кнопкой ниже.",
+    logger.info('получили нажатие')
+
+    # --- function for generating a message for /profile ---
+    message_text = await profile_message(user_id, name)
+
+
+
+    keyboard = await profile_keyboard(user_id)
+
+
+    # --- path ---
+    data = await get_texts(ProfileMessages)
+    #image = await get_image(data.image)
+
+
+    logger.info(f'текст для отображение: {message_text}')
+
+
+    sent = await callback.message.edit_caption(
+        #photo=image,
+        caption=message_text,
+        parse_mode='HTML',
         reply_markup=keyboard,
+        disable_web_page_preview=True
     )
-    await state.update_data(prompt_id=prompt.message_id)
+
+
+
+@router.callback_query(F.data == 'btn_no')
+async def callback_btn_no_add(callback: CallbackQuery):
     await callback.answer()
 
 
+    await callback.answer()
 
 
-@router.message(F.text, AddKey.waiting_for_key)
-async def receive_key(message: Message, state: FSMContext):
-    key = message.text.strip()
-    data = await state.get_data()
-
-    #if not await validate_gemini_key(key):
-        #await message.delete()
-        #await message.answer("Ключ не прошёл проверку. Попробуйте ещё раз или отмените.")
-        #return
-
-    await add_new_key(message.from_user.id, key)
-    await message.delete()
-    #await message.bot.delete_message(message.chat.id, data["prompt_id"])
-    await state.clear()
-
-    await message.answer("Успешно добавлено")
+    await callback.message.delete()

@@ -5,7 +5,7 @@ from aiogram.fsm.context import FSMContext
 
 from bot_content.models import get_texts, ProfileMessages
 from keyboards.create_keyboard import profile_keyboard
-
+from transcription.models import user_have_key
 
 from logger import logger
 from utils.profile_form import profile_message
@@ -28,6 +28,8 @@ async def handler_profile(callback: CallbackQuery):
 
     # --- function for generating a message for /profile ---
     message_text = await profile_message(user_id, name)
+
+
 
     keyboard = await profile_keyboard(user_id)
 
