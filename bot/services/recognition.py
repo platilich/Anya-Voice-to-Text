@@ -42,11 +42,11 @@ async def send_recognize(key: str, path: str, selected_model: str):
 async def recognize(user_id, path: str) :
     # --- getting api keys, if the user has keys, we use their keys; if not, we use our main key ---
     if await user_have_key(user_id):
-        keys = await get_user_key(user_id)
+        key = await get_user_key(user_id)
         logger.info('The user has the keys, we’ll use them.')
 
     else:
-        keys = await get_api_key()
+        key = await get_api_key()
         logger.info('The user doesn’t have their own keys; we’re using our own keys.')
 
 
@@ -54,29 +54,25 @@ async def recognize(user_id, path: str) :
 
     last_error_code = None
 
-
-    if len(keys) == 0:
+    if key is None:
         logger.info('возраещаем везде None')
         return [404, None]
 
 
 
-    for key in keys:
-        try:
-            response = await send_recognize(key, path, selected_model)
-            return response
+    try:
+        response = await send_recognize(key, path, selected_model)
+        return response
 
 
-        except errors.APIError as e:
-            logger.error(f"error: {e}")
-            last_error_code = e.code
-            continue
+    except errors.APIError as e:
+        logger.error(f"error: {e}")
+        last_error_code = e.code
 
 
 
-        except Exception as e:
-            logger.error(f'error: {e}')
-            continue
+    except Exception as e:
+        logger.error(f'error: {e}')
 
 
     return [last_error_code, None]

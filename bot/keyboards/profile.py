@@ -8,9 +8,9 @@ async def build_profile_keyboard(user_id):
         copy_text=CopyTextButton(text=f'https://t.me/anya_voice_to_text_bot?start={user_id}')
     )
 
-    btn_add_key = InlineKeyboardButton(text='Add key', callback_data='add_key')
-    btn_delete_my_key = InlineKeyboardButton(text='Delete key', callback_data='delete_key')
-    btn_back = InlineKeyboardButton(text='Back', callback_data='back')
+    btn_add_key = InlineKeyboardButton(text='Add key', callback_data='go_add_key')
+    btn_delete_my_key = InlineKeyboardButton(text='Delete key', callback_data='go_delete_key')
+    btn_back = InlineKeyboardButton(text='Back', callback_data='go_back_to_home')
 
 
     if await user_have_key(user_id):
@@ -39,7 +39,7 @@ async def build_profile_keyboard(user_id):
 
 
 async def build_back_to_profile_keyboard():
-    btn_back = InlineKeyboardButton(text='Back', callback_data='btn_back_to_profile')
+    btn_back = InlineKeyboardButton(text='Back', callback_data='go_back_to_profile')
 
 
     keyboard = InlineKeyboardMarkup(

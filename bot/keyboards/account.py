@@ -8,8 +8,8 @@ async def build_delete_account_keyboard():
     cancel_txt = data.cancel_button_text
     delete_txt = data.delete_button_text
 
-    btn_cancel = InlineKeyboardButton(text=cancel_txt, callback_data='cancel')
-    btn_delete = InlineKeyboardButton(text=delete_txt, callback_data='delete')
+    btn_cancel = InlineKeyboardButton(text=cancel_txt, callback_data='cancel_delete_account')
+    btn_delete = InlineKeyboardButton(text=delete_txt, callback_data='delete_account')
 
 
     return InlineKeyboardMarkup(

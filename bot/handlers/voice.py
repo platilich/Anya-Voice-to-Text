@@ -5,7 +5,7 @@ import html
 
 from bot.utils.download import download_file
 from bot.services.recognition import recognize
-from bot.keyboards.create_keyboard import keyboard_summarize
+from bot.keyboards.transcription import build_summarize_keyboard
 from bot.utils.cleanup import remove_temp_files
 from bot.logger import logger
 from bot_content.models import get_texts, TranscriptionContent
@@ -29,7 +29,7 @@ from users.models import spend_seconds, add_seconds
 
 
 
-router = Router(name='handler_video')
+router = Router(name='voice')
 
 
 user_locks = defaultdict(asyncio.Lock)
@@ -182,7 +182,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
                 if count_words > 50 and button_summarize_is_work:
-                    keyboard = await keyboard_summarize()
+                    keyboard = await build_summarize_keyboard()
 
                     await message.reply(
                         text=f'<blockquote>{html.escape(str(result))}</blockquote>',
@@ -248,7 +248,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
 
-@router.callback_query(F.data == "summarize")
+@router.callback_query(F.data == "go_summarize")
 async def handler_cut_back(callback: CallbackQuery):
     message_text = str(callback.message.text)
 

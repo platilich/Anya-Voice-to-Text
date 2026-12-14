@@ -8,7 +8,7 @@ from bot.utils.download_vm import download_external
 
 
 
-router = Router(name='receiving_url')
+router = Router(name='url')
 pending_urls = {}
 user_locks = defaultdict(asyncio.Lock)
 

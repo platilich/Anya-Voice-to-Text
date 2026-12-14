@@ -3,7 +3,7 @@ from aiogram.types import CallbackQuery
 
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
-from bot.keyboards.create_keyboard import keyboard_shop
+from bot.keyboards.shop import build_shop_keyboard
 
 from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
 from bot_content.models import get_texts, ShopTexts
@@ -14,11 +14,11 @@ import html
 
 
 
-router = Router(name='command_shop')
+router = Router(name='shop')
 
 
 
-@router.callback_query(F.data == 'shop')
+@router.callback_query(F.data == 'go_shop')
 async def shop(callback: CallbackQuery):
     user_id = callback.from_user.id
 
@@ -58,7 +58,7 @@ async def shop(callback: CallbackQuery):
     # --- ---
 
 
-    keyboard = await keyboard_shop(invoice_link)
+    keyboard = await build_shop_keyboard(invoice_link)
 
 
     # --- sending a message ---

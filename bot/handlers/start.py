@@ -1,21 +1,21 @@
-from aiogram import Router, types
+from aiogram import Router, F
 from aiogram.filters import Command, CommandObject
+from aiogram.types import Message, CallbackQuery
 import html
 
 from bot_content.models import StartContent, TextsReferenceLinks, get_texts
 from bot.middlewares.filters import check_user
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
-from bot.keyboards.create_keyboard import home_keyboard
+from bot.keyboards.home import build_home_keyboard
 
 
 
-router = Router(name='command_start')
-
+router = Router(name='start')
 
 
 @router.message(Command("start"))
-async def cmd_start(message: types.Message, command: CommandObject):
+async def cmd_start(message: Message, command: CommandObject):
     logger.info('got a command /start')
 
     name = message.from_user.first_name
@@ -31,7 +31,7 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
     # --- getting texts and keyboard ---
     data = await get_texts(StartContent)
-    keyboard = await home_keyboard()
+    keyboard = await build_home_keyboard()
 
 
     # --- uploading images --
@@ -97,3 +97,32 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
     except Exception as e:
         logger.info(f'failed send /start to {message.from_user.id}: {e}')
+
+
+
+
+@router.callback_query(F.data == 'go_back_to_home')
+async def func_go_back(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    name = callback.from_user.first_name
+
+
+
+    data = await get_texts(StartContent)
+    response = data.start_text.replace('{name}', html.escape(name))
+
+    keyboard = await build_home_keyboard()
+
+
+    try:
+        logger.info('sending a message to user...')
+
+        await callback.message.edit_caption(
+            caption=response,
+            #photo=instruction_image,
+            parse_mode='HTML',
+            reply_markup=keyboard
+        )
+
+    except Exception as e:
+        logger.info(f'failed send /start to {user_id}: {e}')

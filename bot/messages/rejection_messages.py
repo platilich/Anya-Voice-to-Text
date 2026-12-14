@@ -1,6 +1,5 @@
 from bot.logger import logger
 from bot_content.models import get_texts, TranscriptionContent
-from bot.keyboards.create_keyboard import keyboard_copy
 import os
 from aiogram.types import ReactionTypeEmoji
 import html

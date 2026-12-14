@@ -2,8 +2,8 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 
 async def build_home_keyboard():
-    btn_profile = InlineKeyboardButton(text='Profile', callback_data='btn_profile')
-    btn_shop = InlineKeyboardButton(text='Shop', callback_data='shop')
+    btn_profile = InlineKeyboardButton(text='Profile', callback_data='go_profile')
+    btn_shop = InlineKeyboardButton(text='Shop', callback_data='go_shop')
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -17,7 +17,7 @@ async def build_home_keyboard():
 
 
 async def build_back_to_home_keyboard():
-    btn_back = InlineKeyboardButton(text='Back', callback_data='back')
+    btn_back = InlineKeyboardButton(text='Back', callback_data='go_back')
 
 
     keyboard = InlineKeyboardMarkup(

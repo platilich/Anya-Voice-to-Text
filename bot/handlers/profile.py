@@ -4,23 +4,24 @@ from aiogram.fsm.context import FSMContext
 
 
 from bot_content.models import get_texts, ProfileMessages
-from keyboards.create_keyboard import profile_keyboard
-from transcription.models import user_have_key
+from bot.keyboards.profile import build_profile_keyboard
 
 from logger import logger
 from utils.profile_form import profile_message
+
 
 
 router = Router(name='profile')
 
 
 
-@router.callback_query(F.data == 'btn_profile')
+@router.callback_query(F.data.in_ ({'go_profile', 'go_back_to_profile'}))
 async def handler_profile(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
     await callback.answer()
+
 
 
 
@@ -31,7 +32,7 @@ async def handler_profile(callback: CallbackQuery):
 
 
 
-    keyboard = await profile_keyboard(user_id)
+    keyboard = await build_profile_keyboard(user_id)
 
 
     # --- path ---
@@ -49,12 +50,3 @@ async def handler_profile(callback: CallbackQuery):
         reply_markup=keyboard,
         disable_web_page_preview=True
     )
-
-
-
-
-@router.callback_query(F.data == 'btn_back_to_profile')
-async def back_to_profile(callback: CallbackQuery, state: FSMContext):
-    await handler_profile(callback)
-    await state.clear()
-    await callback.answer()
