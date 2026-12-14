@@ -7,7 +7,7 @@ from bot.keyboards.profile import build_profile_keyboard
 
 from logger import logger
 from utils.profile_form import profile_message
-from bot.middlewares.filters import check_user
+from bot.middlewares.filters import user_spammer
 
 
 router = Router(name='profile')
@@ -21,7 +21,7 @@ async def handler_profile(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
-    if await check_user(user_id):
+    if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 
@@ -42,8 +42,6 @@ async def handler_profile(callback: CallbackQuery):
     data = await get_texts(ProfileMessages)
     #image = await get_image(data.image)
 
-
-    logger.info(f'текст для отображение: {message_text}')
 
 
     sent = await callback.message.edit_caption(

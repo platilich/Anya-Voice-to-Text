@@ -3,7 +3,7 @@ from aiogram.types import CallbackQuery
 
 from users.models import delete_account
 from bot.keyboards.account import build_delete_account_keyboard
-from bot.middlewares.filters import check_user
+from bot.middlewares.filters import user_spammer
 from logger import logger
 
 
@@ -21,7 +21,7 @@ async def delete_profile(callback: CallbackQuery):
     logger.info(f'a callback delete_account from: {user_id}')
 
 
-    if await check_user(user_id) == 'spammer':
+    if await user_spammer(user_id) == 'spammer':
         logger.info(f'The user has been marked as spam: {user_id}')
         return
 
@@ -43,7 +43,7 @@ async def delete_account_sure(callback: CallbackQuery):
     user_id = callback.from_user.id
     logger.info(f'a callback delete_account_sure from: {user_id}')
 
-    if await check_user(user_id) == 'spammer':
+    if await user_spammer(user_id):
         logger.info('the user has been marked as spam')
         return
 

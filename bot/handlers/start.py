@@ -1,10 +1,12 @@
+from tabnanny import check
+
 from aiogram import Router, F
 from aiogram.filters import Command, CommandObject
 from aiogram.types import Message, CallbackQuery
 import html
 
 from bot_content.models import StartContent, TextsReferenceLinks, get_texts
-from bot.middlewares.filters import check_user
+from bot.middlewares.filters import check_user, user_spammer
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
 from bot.keyboards.home import build_home_keyboard
@@ -109,7 +111,7 @@ async def func_go_back(callback: CallbackQuery):
     name = callback.from_user.first_name
 
 
-    if await check_user(user_id):
+    if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 

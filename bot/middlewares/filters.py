@@ -118,3 +118,16 @@ async def check_user(**kwargs):
 
 
     return False
+
+
+
+
+async def user_spammer(user_id):
+    if await anti_flood(user_id):
+        logger.info(f'user {user_id} flood, skip')
+        return True
+
+
+    logger.info(f'we have verified the user: {user_id}')
+
+    return False

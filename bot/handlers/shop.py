@@ -4,6 +4,7 @@ from aiogram.types import CallbackQuery
 from bot.logger import logger
 from bot.utils.uploader_img import get_image
 from bot.keyboards.shop import build_shop_keyboard
+from middlewares.filters import user_spammer
 
 from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
 from bot_content.models import get_texts, ShopTexts
@@ -24,7 +25,7 @@ async def shop(callback: CallbackQuery):
 
     user_id = callback.from_user.id
 
-    if await check_user(user_id):
+    if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 

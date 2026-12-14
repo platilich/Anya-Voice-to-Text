@@ -9,7 +9,7 @@ from bot.keyboards.profile import build_profile_keyboard, build_back_to_profile_
 from bot_content.models import get_texts
 
 from utils.profile_form import profile_message
-from bot.middlewares.filters import check_user
+from bot.middlewares.filters import user_spammer
 from logger import logger
 
 router = Router(name='key')
@@ -27,7 +27,7 @@ async def start_add_key(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
 
 
-    if await check_user(user_id):
+    if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 
@@ -54,7 +54,7 @@ async def callback_delete_key(callback: CallbackQuery):
     user_id = callback.from_user.id
     name = callback.from_user.first_name
 
-    if await check_user(user_id):
+    if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 
@@ -88,7 +88,9 @@ async def callback_delete_key(callback: CallbackQuery):
 async def receive_key(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
-
+    if await user_spammer(user_id):
+        logger.info(f'the user marked as spam: {user_id}')
+        return
 
 
     key = message.text.strip()
