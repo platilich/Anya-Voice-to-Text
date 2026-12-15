@@ -1,14 +1,11 @@
-from tabnanny import check
-
 from aiogram import Router, F
 from aiogram.filters import Command, CommandObject
-from aiogram.types import Message, CallbackQuery
+from aiogram.types import Message, CallbackQuery, InputMediaPhoto
 import html
 
-from bot_content.models import StartContent, TextsReferenceLinks, get_texts
+from bot_content.models import StartContent, TextsReferenceLinks, get_texts, get_image, get_content
 from bot.middlewares.filters import check_user, user_spammer
 from bot.logger import logger
-from bot.utils.uploader_img import get_image
 from bot.keyboards.home import build_home_keyboard
 
 
@@ -33,14 +30,20 @@ async def cmd_start(message: Message, command: CommandObject):
         return
 
 
-    # --- getting texts and keyboard ---
-    data = await get_texts(StartContent)
+
+
+    # --- creating keyboard ---
     keyboard = await build_home_keyboard()
 
 
-    # --- uploading images --
-    image = data.image
-    instruction_image = await get_image(image)
+    # --- loading content ---
+    data = await get_content(StartContent)
+
+    texts = data[0]
+    image = data[1]
+
+
+
 
 
     if status_user == 'new_user_via_ref_link':
@@ -48,12 +51,12 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
         # --- getting a text from bd and replacing name to real name ---
-        response = data.start_text_invited_user.replace('{name}', html.escape(name))
+        response = texts.start_text_invited_user.replace('{name}', html.escape(name))
 
 
         try:
             await message.answer_photo(
-                photo=instruction_image,
+                photo=image,
                 caption=response,
                 parse_mode='HTML',
                 reply_markup=keyboard
@@ -65,15 +68,16 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
         # --- for owner url: friend followed the link ---
-        data = await get_texts(TextsReferenceLinks)
+        data = await get_content(TextsReferenceLinks)
 
-        response = data.ref_link_success_owner.replace('{name}', html.escape(name))
-        free_minutes = await get_image(data.ref_link_success_new_user_image)
+        texts = data[0]
+        image = data[1]
 
+        response = texts.ref_link_success_owner.replace('{name}', html.escape(name))
 
         await message.bot.send_photo(
             chat_id=owner_url_user_id,
-            photo=free_minutes,
+            photo=image,
             caption=response,
             parse_mode='HTML',
             reply_markup=keyboard
@@ -84,9 +88,12 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
     # --- path ---
-    data = await get_texts(StartContent)
+    data = await get_content(StartContent)
 
-    response = data.start_text.replace('{name}', html.escape(name))
+    texts = data[0]
+    image = data[1]
+
+    response = texts.start_text.replace('{name}', html.escape(name))
 
 
     try:
@@ -94,7 +101,7 @@ async def cmd_start(message: Message, command: CommandObject):
 
         await message.answer_photo(
             caption=response,
-            photo=instruction_image,
+            photo=image,
             parse_mode='HTML',
             reply_markup=keyboard
         )
@@ -117,19 +124,27 @@ async def func_go_back(callback: CallbackQuery):
 
 
 
-    data = await get_texts(StartContent)
-    response = data.start_text.replace('{name}', html.escape(name))
-
     keyboard = await build_home_keyboard()
+
+
+
+    data = await get_content(StartContent)
+    texts = data[0]
+    image = data[1]
+
+    response = texts.start_text.replace('{name}', html.escape(name))
 
 
     try:
         logger.info('sending a message to user...')
 
-        await callback.message.edit_caption(
-            caption=response,
-            #photo=instruction_image,
-            parse_mode='HTML',
+        await callback.message.edit_media(
+            media=InputMediaPhoto(
+                media=image,
+                caption=response,
+                parse_mode='HTML'
+            ),
+
             reply_markup=keyboard
         )
 

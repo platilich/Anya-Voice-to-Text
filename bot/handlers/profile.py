@@ -1,8 +1,7 @@
 from aiogram import F, Router
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, FSInputFile, InputMediaPhoto
 
-
-from bot_content.models import get_texts, ProfileMessages
+from bot_content.models import get_texts, ProfileMessages, get_image
 from bot.keyboards.profile import build_profile_keyboard
 
 from logger import logger
@@ -40,14 +39,14 @@ async def handler_profile(callback: CallbackQuery):
 
     # --- path ---
     data = await get_texts(ProfileMessages)
-    #image = await get_image(data.image)
+    image = await get_image(ProfileMessages)#, data.image)
 
 
-
-    sent = await callback.message.edit_caption(
-        #photo=image,
-        caption=message_text,
-        parse_mode='HTML',
+    await callback.message.edit_media(
+        media=InputMediaPhoto(
+            media=image,
+            caption=message_text,
+            parse_mode='HTML'
+        ),
         reply_markup=keyboard,
-        disable_web_page_preview=True
     )

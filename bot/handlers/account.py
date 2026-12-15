@@ -2,7 +2,7 @@ from aiogram import Router, F
 from aiogram.types import CallbackQuery
 
 from users.models import delete_account
-from bot.keyboards.account import build_delete_account_keyboard
+from bot.keyboards.account import build_delete_account_sure_keyboard
 from bot.middlewares.filters import user_spammer
 from logger import logger
 
@@ -13,7 +13,7 @@ router = Router(name='account')
 
 
 # --- all callbacks ---
-@router.callback_query(F.data == 'delete_account')
+@router.callback_query(F.data == 'go_delete_account')
 async def delete_profile(callback: CallbackQuery):
     await callback.answer()
 
@@ -26,7 +26,7 @@ async def delete_profile(callback: CallbackQuery):
         return
 
 
-    keyboard = await build_delete_account_keyboard()
+    keyboard = await build_delete_account_sure_keyboard()
 
     await callback.message.edit_caption(
         caption='Are you sure you want to delete the account?',
@@ -36,7 +36,7 @@ async def delete_profile(callback: CallbackQuery):
 
 
 
-@router.callback_query(F.data == 'delete_account_sure')
+@router.callback_query(F.data == 'go_delete_account_sure')
 async def delete_account_sure(callback: CallbackQuery):
     await callback.answer()
 

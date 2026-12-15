@@ -1,9 +1,12 @@
 from django.db import models
 from solo.models import SingletonModel
 from cachetools import TTLCache
+from aiogram.types import FSInputFile
+from math import inf
 
 
 
+cache_content = TTLCache(maxsize=inf, ttl=300)
 cache_texts = TTLCache(maxsize=10, ttl=300)
 
 
@@ -492,6 +495,20 @@ class DownloadMediaContent(SingletonModel):
 
 
 
+
+async def get_content(model):
+    if model in cache_content:
+        return cache_content[model]
+
+    texts, created = await model.objects.aget_or_create(pk=1)
+    image = FSInputFile(texts.image.path)
+
+    cache_content[model] = [texts, image]
+
+    return cache_content[model]
+
+
+
 async def get_texts(model):
     if model in cache_texts:
         return cache_texts[model]
@@ -501,3 +518,25 @@ async def get_texts(model):
     cache_texts[texts] = texts
 
     return texts
+
+
+
+
+async def get_image(model):
+    if model in cache_texts:
+        texts = cache_texts[model]
+
+        image = texts.image.path
+        image = FSInputFile(image)
+
+        return image
+
+
+    texts = await get_texts(model)
+
+
+    image = texts.image.path
+    image = FSInputFile(image)
+
+
+    return image

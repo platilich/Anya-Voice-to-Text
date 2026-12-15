@@ -5,6 +5,6 @@ from .models import Protection
 
 
 # Register your models here.
-admin.register(Protection)
+@admin.register(Protection)
 class Protection(SingletonModelAdmin):
-    pass
+    change_form_template = "admin/change_form.html"

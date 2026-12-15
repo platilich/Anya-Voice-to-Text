@@ -10,15 +10,15 @@ async def build_profile_keyboard(user_id):
 
     btn_add_key = InlineKeyboardButton(text='Add key', callback_data='go_add_key')
     btn_delete_my_key = InlineKeyboardButton(text='Delete key', callback_data='go_delete_key')
+    btn_delete_my_account = InlineKeyboardButton(text='Delete my account', callback_data='go_delete_account')
     btn_back = InlineKeyboardButton(text='Back', callback_data='go_back_to_home')
 
 
     if await user_have_key(user_id):
         keyboard = InlineKeyboardMarkup(
             inline_keyboard=[
-                [btn_copy_my_link],
-                [btn_delete_my_key],
-                [btn_back],
+                [btn_copy_my_link, btn_delete_my_key],
+                [btn_delete_my_account, btn_back],
             ]
         )
 
@@ -28,9 +28,8 @@ async def build_profile_keyboard(user_id):
     else:
         keyboard = InlineKeyboardMarkup(
             inline_keyboard=[
-                [btn_copy_my_link],
-                [btn_add_key],
-                [btn_back],
+                [btn_copy_my_link, btn_add_key],
+                [btn_delete_my_account, btn_back],
             ]
         )
 

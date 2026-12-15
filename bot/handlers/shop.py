@@ -95,8 +95,6 @@ async def process_pre_checkout(pre_checkout_query: types.PreCheckoutQuery):
     logger.info('confirming the transaction')
 
 
-
-
 # --- successful payment handler ---
 @router.message(F.successful_payment)
 async def process_successful_payment(message: types.Message):
