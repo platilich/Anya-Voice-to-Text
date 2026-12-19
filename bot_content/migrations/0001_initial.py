@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'verbose_name': 'Donation text',
-                'verbose_name_plural': 'Donation texts',
+                'verbose_name_plural': 'Donation other',
             },
         ),
         migrations.CreateModel(
@@ -92,8 +92,8 @@ class Migration(migrations.Migration):
                 ('button_terms_title', models.TextField(default='📝 Terms', max_length=255, verbose_name='Button terms')),
             ],
             options={
-                'verbose_name': 'Shop texts',
-                'verbose_name_plural': 'Shop texts',
+                'verbose_name': 'Shop other',
+                'verbose_name_plural': 'Shop other',
             },
         ),
         migrations.CreateModel(

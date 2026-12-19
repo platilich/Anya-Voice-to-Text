@@ -51,48 +51,19 @@ class StartContent(SingletonModel):
 
 
 
-# --- texts for user profile header and stats ---
+# --- other for user profile header and stats ---
 class ProfileMessages(SingletonModel):
     image = models.ImageField(upload_to='added/', default='default/profile.jpeg', verbose_name='The image appears when using the /profile command')
 
-    header = models.TextField(
-        max_length=255,
-        default="👋 Hey <b>{name}</b>! Here’s everything I know about your stats so far 🎯\n",
-        verbose_name='Header ({name})'
-    )
 
-    statistic = models.TextField(
-        max_length=255,
-        default="🎙️ Total items I’ve recognized for you: <b>{recognised}</b> ✨",
-        verbose_name='Recognized items count'
-    )
-
-
-    left_usage_transcription = models.TextField(
-        max_length=255,
-        default='🕓 Balance: {left_seconds} seconds for voice messages/video notes',
-        verbose_name='Balance left (seconds)'
-    )
-
-
-    left_usage_downloading = models.TextField(
-        max_length=255,
-        default='🕓 Balance: {left_minutes} seconds',
-        verbose_name='Balance left (seconds)'
-    )
-
-
-    about_limits = models.TextField(
-        max_length=255,
-        default='⏳ 3 minutes are added every 24 hours',
-        verbose_name='About limit'
-    )
-
-
-    text_suggest_invite_friend = models.TextField(
-        max_length=255,
-        default='🎁 You can get a 3 minutes!\n📋 Just tap the button below and send it to a friend.',
-        verbose_name='Suggest invite friend'
+    text = models.TextField(
+        max_length=100,
+        default='Your data\n'
+                '<b>ID</b>: <code>{user_id}</code>\n'
+                '<b>Name</b>: <code>{name}</code>\n'
+                '<b>Nickname</b>: <code>{nickname}</code>\n'
+                '<b>Created at</b>: <code>{created_at}</code>\n\n\n'
+                '<b>You can invite a friend by using the button to copy your personal link below.</b>'
     )
 
 
@@ -111,6 +82,88 @@ class ProfileMessages(SingletonModel):
     class Meta:
         verbose_name = 'Profile Message'
         verbose_name_plural = 'Profile Messages'
+
+
+
+class CallbackManageKey(SingletonModel):
+    image = models.ImageField(
+        upload_to='added/',
+        default='default/add_key.jpeg'
+    )
+
+
+    add_key = models.TextField(
+        default='Send the API key via message or click the button below.',
+        verbose_name='Manage key'
+    )
+
+
+    key_added = models.TextField(
+        default='The key has been added.',
+        verbose_name='A message indicating that the key has been successfully added.'
+    )
+
+    key_deleted = models.TextField(
+        default='The key has been deleted.',
+        verbose_name='A message indicating that the key has been successfully removed.'
+    )
+
+
+
+    add_key_btn = models.CharField(default='Add API key', verbose_name='The button to add the API key')
+    delete_key_btn = models.CharField(default='Delete API key', verbose_name='The button to delete the API key')
+
+
+    class Meta:
+        verbose_name = 'Manage key'
+        verbose_name_plural = 'Manage key'
+
+
+    def __str__(self):
+        return 'Manage key'
+
+
+
+class CallbackDeleteAccount(SingletonModel):
+    image = models.ImageField(
+        upload_to='added/',
+        default='default/delete_account.jpeg'
+    )
+
+
+    deleting_account = models.CharField(
+        default='Account deletion.\nWe will immediately delete everything about you, including API keys.',
+        verbose_name='Account deletion message'
+    )
+
+
+    account_deleted = models.TextField(
+        default='The account has been deleted.',
+        verbose_name='A message indicating that the account has been successfully deleted.'
+    )
+
+
+    deleting_account_sure = models.CharField(
+        default='I’m sure, delete it.',
+        verbose_name='The button confirming account deletion'
+    )
+
+
+    cancel_deleting_account = models.CharField(
+        default='Well, no',
+        verbose_name='The button that cancels the deletion'
+    )
+
+
+    class Meta:
+        verbose_name = 'Manage key'
+        verbose_name_plural = 'Manage key'
+
+
+
+    def __str__(self):
+        return 'Manage key'
+
 
 
 
@@ -144,9 +197,9 @@ class PrivacyContent(SingletonModel):
         return 'Privacy command content'
 
 
-# --- texts for invoicing and successful payments ---
-class ShopTexts(SingletonModel):
-    image_invoice = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='Image displayed in the command /shop')
+# --- other for invoicing and successful payments ---
+class ShopTextsInvoice(SingletonModel):
+    image = models.ImageField(upload_to='added/', default='default/package_three_minutes.jpeg', verbose_name='Image displayed in the command /shop')
 
     invoice_title = models.TextField(
         max_length=255,
@@ -159,6 +212,37 @@ class ShopTexts(SingletonModel):
         default="Buy a minute package in Ani, 3 minutes, for 7 days",
         verbose_name="Invoice Description"
     )
+
+
+
+    button_buy = models.TextField(
+        max_length=255,
+        default="❤️ Pay",
+        verbose_name='Button pay'
+    )
+
+
+    button_terms_title = models.TextField(
+        max_length=255,
+        default="📝 Terms",
+        verbose_name='Button terms'
+    )
+
+
+    def __str__(self):
+        return 'Shop other invoice'
+
+
+    class Meta:
+        verbose_name = 'Shop other invoice'
+        verbose_name_plural = 'Shop other invoice'
+
+
+
+
+class ShopTextsPurchase(SingletonModel):
+    image_success_purchase = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name='Image displayed when success purchase')
+
 
 
     success_bought = models.TextField(
@@ -180,7 +264,6 @@ class ShopTexts(SingletonModel):
     )
 
 
-    image_success_purchase = models.ImageField(upload_to='added/', default='default/success_donate.jpg', verbose_name='Image displayed when success purchase')
 
 
     refund_payment = models.TextField(
@@ -190,34 +273,20 @@ class ShopTexts(SingletonModel):
 
     )
 
-    button_buy = models.TextField(
-        max_length=255,
-        default="❤️ Pay",
-        verbose_name='Button pay'
-    )
-
-
-    button_terms_title = models.TextField(
-        max_length=255,
-        default="📝 Terms",
-        verbose_name='Button terms'
-    )
-
-
 
 
     def __str__(self):
-        return 'Shop texts'
+        return 'Shop other purchase'
 
 
 
     class Meta:
-        verbose_name = 'Shop texts'
-        verbose_name_plural = 'Shop texts'
+        verbose_name = 'Shop other purchase'
+        verbose_name_plural = 'Shop other purchase'
 
 
 
-# --- texts for invoicing and successful payments ---
+# --- other for invoicing and successful payments ---
 class DonationMessages(SingletonModel):
     image_invoice = models.ImageField(upload_to='added/', default='default/donate.jpeg', verbose_name='Image displayed in the invoice payment')
 
@@ -254,13 +323,13 @@ class DonationMessages(SingletonModel):
 
 
     def __str__(self):
-        return 'Donation texts'
+        return 'Donation other'
 
 
 
     class Meta:
         verbose_name = 'Donation text'
-        verbose_name_plural = 'Donation texts'
+        verbose_name_plural = 'Donation other'
 
 
 
@@ -494,6 +563,110 @@ class DownloadMediaContent(SingletonModel):
 
 
 
+class ManageHomeKeyboard(SingletonModel):
+    btn_profile = models.CharField(max_length=255, default='Profile', verbose_name='Button profile')
+    btn_usage = models.CharField(max_length=255, default='Usage', verbose_name='Button usage')
+    btn_shop = models.CharField(max_length=255, default='Shop', verbose_name='Button shop')
+    btn_about = models.CharField(max_length=255, default='How it works', verbose_name='Button about')
+
+
+    class Meta:
+        verbose_name = 'Home keyboard'
+        verbose_name_plural = 'Home keyboard'
+
+
+
+    def __str__(self):
+        return 'Manage Home Keyboard'
+
+
+
+
+class ManageProfileKeyboard(SingletonModel):
+    btn_copy_ref_link = models.CharField(max_length=255, default='Copy', verbose_name='Button copy the ref link')
+    btn_add_key = models.CharField(max_length=255, default='Add', verbose_name='Button add')
+    btn_delete_key = models.CharField(max_length=255, default='Delete', verbose_name='Button delete')
+    btn_back = models.CharField(max_length=255, default='Back', verbose_name='Button back')
+
+
+    class Meta:
+        verbose_name = 'Profile keyboard'
+        verbose_name_plural = 'Profile keyboard'
+
+
+
+    def __str__(self):
+        return 'Manage Profile Keyboard'
+
+
+
+class ManageDeleteAccountKeyboard(SingletonModel):
+    btn_delete = models.CharField(max_length=255, default='Sure, delete my account', verbose_name='Button delete account')
+    btn_cancel = models.CharField(max_length=255, default='Well, no', verbose_name='Button cancel delete account')
+
+
+
+    class Meta:
+        verbose_name = 'Delete Account Keyboard'
+        verbose_name_plural = 'Delete Account Keyboard'
+
+
+    def __str__(self):
+        return 'Manage delete account keyboard'
+
+
+
+class ManageShopKeyboard(SingletonModel):
+    btn_buy = models.CharField(max_length=255, default='Pay', verbose_name='Button pay')
+    btn_terms = models.CharField(max_length=255, default='Terms', verbose_name='Button terms')
+    btn_back = models.CharField(max_length=255, default='Back', verbose_name='Button back')
+
+
+
+    class Meta:
+        verbose_name = 'Manage Shop Keyboard'
+        verbose_name_plural = 'Manage Shop Keyboard'
+
+
+    def __str__(self):
+        return 'Manage shop keyboard'
+
+
+
+class ManageUsageKeyboard(SingletonModel):
+    btn_back = models.CharField(max_length=255, default='Back', verbose_name='Button back')
+
+
+    class Meta:
+        verbose_name = 'Manage Usage Keyboard'
+        verbose_name_plural = 'Manage Usage Keyboard'
+
+
+
+    def __str__(self):
+        return 'Manage Usage Keyboard'
+
+
+
+
+class CallbackUsage(SingletonModel):
+    image = models.ImageField(upload_to='added/', default='default/usage.jpeg', verbose_name='Image for callback usage')
+
+    balance = models.TextField(max_length=500, default='Your seconds balance: {seconds_balance}', verbose_name='Displaying balance')
+
+    count_processed = models.TextField(max_length=500,
+        default='Total voice message processed: {count_processed}', verbose_name='Displaying total voice message')
+
+
+    about = models.TextField(
+        max_length=1000,
+        default='There are 3 minutes per day per person without a personal API key\n'
+                'you can also invite friends and get additional minutes.\n\n'
+                'Add your Gemini API key to your profile - then the bot’s limits won’t restrict you.\n'
+                'Only the Gemini API’s own limits for your account will remain.',
+        verbose_name='About how limits work.'
+    )
+
 
 
 async def get_content(model):
@@ -501,7 +674,7 @@ async def get_content(model):
         return cache_content[model]
 
     texts, created = await model.objects.aget_or_create(pk=1)
-    image = FSInputFile(texts.image.path)
+    image = image_file_ids.get(texts.image.name) or FSInputFile(texts.image.path)
 
     cache_content[model] = [texts, image]
 
@@ -509,34 +682,28 @@ async def get_content(model):
 
 
 
-async def get_texts(model):
-    if model in cache_texts:
-        return cache_texts[model]
-
-    texts, created = await model.objects.aget_or_create(pk=1)
-
-    cache_texts[texts] = texts
-
-    return texts
 
 
 
-
-async def get_image(model):
-    if model in cache_texts:
-        texts = cache_texts[model]
-
-        image = texts.image.path
-        image = FSInputFile(image)
-
-        return image
+image_file_ids: dict[str, str] = {}
 
 
-    texts = await get_texts(model)
+def remember_image_file_id(image, sent_message):
+    if not sent_message.photo:
+        return
+
+    file_id = sent_message.photo[-1].file_id
+    image_file_ids[image.name] = file_id
+
+    for content in cache_content.values():
+        if content[0].image.name == image.name:
+            content[1] = file_id
 
 
-    image = texts.image.path
-    image = FSInputFile(image)
 
 
-    return image
+
+async def get_title_buttons_for_keyboard(model):
+    data, created = await model.objects.aget_or_create()
+
+    return data

@@ -47,12 +47,19 @@ async def save_or_update_user(user_id: int, name: str, nickname: str):
 
 
 
+async def get_data_user(user_id: int):
+    user = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    return user
+
+
+
 async def increase_count_recognise(user_id: int):
     await TelegramBotUser.objects.filter(user_id=user_id).aupdate(count_recognise=F('count_recognise') + 1)
 
 
 
-async def get_statistic(user_id: int):
+async def get_voice_processed_over_time(user_id: int):
     user_data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
     return user_data.count_recognise
@@ -123,32 +130,13 @@ async def not_enough_seconds(user_id: int, seconds: int):
 
 
 async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
-    balance, created = await TelegramBotUser.objects.filter(user_id=user_id).aget_or_create(user_id=user_id, defaults={"seconds_balance": 180})
-    return balance.seconds_balance
 
+    user, created = await TelegramBotUser.objects.aget_or_create(
+        user_id=user_id,
+        defaults={'seconds_balance': 180}
+    )
 
+    minutes, seconds = divmod(user.seconds_balance, 60)
+    time_str = f"{minutes:02}:{seconds:02}"
 
-# --- limits_download ---
-async def get_balance_download_for_profile(user_id: int):
-    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
-
-    hours = data.balance_download // 60
-    minutes = data.balance_download // 60
-
-    return f'{hours}:{minutes}'
-
-
-
-async def not_enough_minutes_to_download(user_id: int, duration_video):
-    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
-    user_have_minutes = data.balance_download
-
-    if (user_have_minutes - duration_video) >= 0:
-        return False
-
-    return True
-
-
-
-async def spend_limit(user_id: int, duration_video: int):
-    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(balance_download=F('balance_download') - duration_video)
+    return time_str

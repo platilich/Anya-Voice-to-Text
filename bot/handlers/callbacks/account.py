@@ -1,9 +1,10 @@
 from aiogram import Router, F
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, InputMediaPhoto
 
 from users.models import delete_account
 from bot.keyboards.account import build_delete_account_sure_keyboard
 from bot.middlewares.filters import user_spammer
+from bot_content.models import get_content, CallbackDeleteAccount
 from logger import logger
 
 
@@ -28,10 +29,17 @@ async def delete_profile(callback: CallbackQuery):
 
     keyboard = await build_delete_account_sure_keyboard()
 
-    await callback.message.edit_caption(
-        caption='Are you sure you want to delete the account?',
-        reply_markup=keyboard
+    data = await get_content(CallbackDeleteAccount)
+    texts = data[0]
+    image = data[1]
 
+
+    await callback.message.edit_media(
+        InputMediaPhoto(
+            media=image,
+            caption=texts.deleting_account
+        ),
+        reply_markup=keyboard
     )
 
 
@@ -50,9 +58,13 @@ async def delete_account_sure(callback: CallbackQuery):
 
     await delete_account(user_id)
 
+    data = await get_content(CallbackDeleteAccount)
+    texts = data[0]
+
+
 
     await callback.message.edit_caption(
-        caption='Your account has been deleted, and all Your data has been removed.'
+        caption=texts.account_deleted,
     )
 
     logger.info(f'user {user_id} deleted account')

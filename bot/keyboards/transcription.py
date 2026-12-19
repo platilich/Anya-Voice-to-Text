@@ -1,12 +1,13 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from bot_content.models import get_texts, TranscriptionContent
+from bot_content.models import get_content, TranscriptionContent
 
 
 
 async def build_summarize_keyboard():
-    data = await get_texts(TranscriptionContent)
+    data = await get_content(TranscriptionContent)
+    texts = data[0]
 
-    summarize = InlineKeyboardButton(text=str(data.summarize_button_text), callback_data="go_summarize")
+    summarize = InlineKeyboardButton(text=str(texts.summarize_button_text), callback_data="go_summarize")
 
 
     keyboard = InlineKeyboardMarkup(

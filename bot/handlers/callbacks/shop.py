@@ -1,15 +1,13 @@
 from aiogram import Router, F, types
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, InputMediaPhoto
 
 from bot.logger import logger
-from bot.utils.uploader_img import get_image
 from bot.keyboards.shop import build_shop_keyboard
 from middlewares.filters import user_spammer
 
 from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
-from bot_content.models import get_texts, ShopTexts
+from bot_content.models import get_content, ShopTextsInvoice, ShopTextsPurchase
 from users.models import add_seconds
-from bot.middlewares.filters import check_user
 
 import html
 
@@ -30,12 +28,15 @@ async def shop(callback: CallbackQuery):
         return
 
 
-    # --- getting texts from models ---
-    data = await get_texts(ShopTexts)
+    # --- getting other from models ---
+    data = await get_content(ShopTextsInvoice)
+
+    texts = data[0]
+    image = data[1]
 
 
-    text_title = data.invoice_title
-    text_description = data.invoice_description
+    text_title = texts.invoice_title
+    text_description = texts.invoice_description
 
 
     # --- getting the current subscription price ---
@@ -66,9 +67,14 @@ async def shop(callback: CallbackQuery):
 
 
     # --- sending a message ---
-    await callback.message.edit_caption(
-        caption=text_description,
-        reply_markup=keyboard,
+    await callback.message.edit_media(
+        media=InputMediaPhoto(
+            media=image,
+            caption=text_description,
+            parse_mode='HTML'
+
+        ),
+        reply_markup=keyboard
     )
 
 
@@ -138,8 +144,11 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            data = await get_texts(ShopTexts)
-            response = data.failed_payment
+            data = await get_content(ShopTextsPurchase)
+            texts = data[0]
+
+            response = texts.failed_payment
+
 
             await message.answer(str(response))
 
@@ -170,8 +179,10 @@ async def process_successful_payment(message: types.Message):
         try:
             logger.info('we write to the user that something is wrong with the payment.')
 
-            data = await get_texts(ShopTexts)
-            response = data.refund_payment
+            data = await get_content(ShopTextsPurchase)
+            texts = data[0]
+
+            response = texts.refund_payment
 
             await message.answer(response)
 
@@ -188,10 +199,12 @@ async def process_successful_payment(message: types.Message):
 
     # --- sending thanks for the purchase ---
     try:
-        data = await get_texts(ShopTexts)
-        response = data.success_bought.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
+        data = await get_content(ShopTextsPurchase)
+        texts = data[0]
 
-        await get_image(data.image_success_purchase)
+        response = texts.success_bought.replace('{name}', str(html.escape(name))).replace('{payment_info.total_amount}', str(payment_info.total_amount))
+
+        await get_content(texts.image_success_purchase)
         await message.answer(response)
 
 

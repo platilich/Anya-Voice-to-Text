@@ -1,16 +1,16 @@
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import StatesGroup, State
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, InputMediaPhoto
+from django.template.context_processors import media
 
-from bot_content.models import ProfileMessages
+from bot_content.models import CallbackManageKey, get_content
 from transcription.models import add_key, delete_key
-from bot.keyboards.profile import build_profile_keyboard, build_back_to_profile_keyboard
-from bot_content.models import get_texts
+from bot.keyboards.profile import build_back_to_profile_keyboard
 
-from utils.profile_form import profile_message
 from bot.middlewares.filters import user_spammer
 from logger import logger
+
 
 router = Router(name='key')
 
@@ -37,9 +37,19 @@ async def start_add_key(callback: CallbackQuery, state: FSMContext):
 
     await state.set_state(AddKey.waiting_for_key)
 
-    prompt = await callback.message.edit_caption(
-        caption="Отправьте API-ключ сообщением. Отменить можно кнопкой ниже.",
-        reply_markup=keyboard,
+
+    data = await get_content(CallbackManageKey)
+    texts = data[0]
+    image = data[1]
+
+    response = texts.add_key
+
+    prompt = await callback.message.edit_media(
+        InputMediaPhoto(
+            media=image,
+            caption=response
+        ),
+        reply_markup=keyboard
     )
 
     await state.update_data(prompt_id=prompt.message_id)
@@ -52,35 +62,39 @@ async def callback_delete_key(callback: CallbackQuery):
     await callback.answer()
 
     user_id = callback.from_user.id
-    name = callback.from_user.first_name
 
     if await user_spammer(user_id):
         logger.info(f'the user has been marked as spam: {user_id}')
         return
 
 
-    logger.info(f'user: {user_id} deleted key')
-
-
-
     await delete_key(user_id)
-
-    message_text = await profile_message(user_id, name)
-
-    keyboard = await build_profile_keyboard(user_id)
-
-    # --- path ---
-    data = await get_texts(ProfileMessages)
-    #image = await get_image(data.image)
+    logger.info(f'{user_id} deleted his key')
 
 
-    sent = await callback.message.edit_caption(
-        #photo=image,
-        caption=message_text,
-        parse_mode='HTML',
-        reply_markup=keyboard,
-        disable_web_page_preview=True
+    # --- getting content ---
+    data = await get_content(CallbackManageKey)
+    texts = data[0]
+    image = data[1]
+
+
+    # --- creating keyboard ---
+    keyboard = await build_back_to_profile_keyboard()
+
+
+
+    # --- sending a message ---
+    await callback.message.edit_media(
+        InputMediaPhoto(
+            media=image,
+            caption=texts.key_deleted
+        ),
+        reply_markup=keyboard
     )
+
+
+
+
 
 
 
@@ -94,7 +108,7 @@ async def receive_key(message: Message, state: FSMContext):
 
 
     key = message.text.strip()
-    data = await state.get_data()
+    msg_data = await state.get_data()
 
 
     logger.info(f'user {user_id} added key')
@@ -104,13 +118,16 @@ async def receive_key(message: Message, state: FSMContext):
     await message.delete()
 
 
-    keyboard = await build_back_to_profile_keyboard()
+    data = await get_content(CallbackManageKey)
+    texts = data[0]
 
+
+    keyboard = await build_back_to_profile_keyboard()
 
     await message.bot.edit_message_caption(
         chat_id=message.chat.id,
-        message_id=data["prompt_id"],
-        caption=f"<b>Ключ успешно добавлен</b>",
+        message_id=msg_data["prompt_id"],
+        caption=texts.key_added,
         parse_mode="HTML",
         reply_markup=keyboard,
     )

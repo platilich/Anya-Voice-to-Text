@@ -8,7 +8,7 @@ from bot.services.recognition import recognize
 from bot.keyboards.transcription import build_summarize_keyboard
 from bot.utils.cleanup import remove_temp_files
 from bot.logger import logger
-from bot_content.models import get_texts, TranscriptionContent
+from bot_content.models import get_content, TranscriptionContent
 from bot.middlewares.filters import check_user
 from bot.middlewares.permission_recognize import not_enough_minutes
 
@@ -152,8 +152,10 @@ async def handle_video_note(message: types.Message, bot: Bot):
             logger.info(result)
 
 
-            data = await get_texts(TranscriptionContent)
-            button_summarize_is_work = data.summarize_button_is_active
+            data = await get_content(TranscriptionContent)
+            texts = data[0]
+
+            button_summarize_is_work = texts.summarize_button_is_active
 
             # --- if success ---
             if code == 0:

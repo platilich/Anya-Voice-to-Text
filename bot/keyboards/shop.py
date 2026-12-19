@@ -1,12 +1,13 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from bot_content.models import get_texts, ShopTexts
+from bot_content.models import ShopTextsInvoice, ShopTextsPurchase, get_content
 
 
 async def build_shop_keyboard(invoice_link):
-    data = await get_texts(ShopTexts)
+    data = await get_content(ShopTextsInvoice)
+    texts = data[0]
 
-    button_buy_title = data.button_buy
-    button_terms = data.button_terms_title
+    button_buy_title = texts.button_buy
+    button_terms = texts.button_terms_title
 
 
     pay = InlineKeyboardButton(text=str(button_buy_title), url=str(invoice_link))

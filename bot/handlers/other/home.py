@@ -3,7 +3,7 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import Message, CallbackQuery, InputMediaPhoto
 import html
 
-from bot_content.models import StartContent, TextsReferenceLinks, get_texts, get_image, get_content
+from bot_content.models import StartContent, TextsReferenceLinks, get_content
 from bot.middlewares.filters import check_user, user_spammer
 from bot.logger import logger
 from bot.keyboards.home import build_home_keyboard
