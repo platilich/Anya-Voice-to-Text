@@ -68,6 +68,14 @@ DEBUG = _debug_raw in ('true', '1', 'yes')
 ALLOWED_HOSTS = _hosts
 
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in (os.getenv("CSRF_TRUSTED_ORIGINS") or "").split(",")
+    if origin.strip()
+]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -196,10 +204,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 # collectstatic copies admin CSS here. WhiteNoise serves this folder when DEBUG=False.
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

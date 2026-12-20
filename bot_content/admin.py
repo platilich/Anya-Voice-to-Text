@@ -2,14 +2,14 @@ from django.contrib import admin
 from solo.admin import SingletonModelAdmin
 
 from .models import (
-    StartContent, ProfileMessages, PrivacyContent,
-    ShopTextsInvoice, ShopTextsPurchase, DonationMessages, BroadcastTexts,
-    DeleteAccountContent, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
+    StartContent, ProfileContent,
+    CallbackManageAccount, ShopContentPurchase, BroadcastTexts,
+    ShopContentInvoice, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
 )
 
 # Register your models here.
-models = [StartContent, ProfileMessages, PrivacyContent, ShopTextsInvoice, ShopTextsPurchase, DonationMessages,
-          BroadcastTexts, DeleteAccountContent, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
+models = [StartContent, ProfileContent, ShopContentPurchase, ShopContentInvoice, CallbackManageAccount,
+          BroadcastTexts, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
 ]
 
 

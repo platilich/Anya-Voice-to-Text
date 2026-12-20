@@ -18,7 +18,10 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from users import api, views
 
 urlpatterns = [
-    path('admin_panel/', admin.site.urls)
+    path('admin_panel/', admin.site.urls),
+    path('miniapp/', views.miniapp_page, name='miniapp'),
+    path('api/me/', api.me, name='api_me')
 ]
