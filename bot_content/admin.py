@@ -1,15 +1,17 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
 
-from .models import (
-    StartContent, ProfileContent,
-    CallbackManageAccount, ShopContentPurchase, BroadcastTexts,
-    ShopContentInvoice, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
-)
+
+from bot_content.models.download import DownloadMediaContent
+from bot_content.models.keyboards import DownloadKeyboard
+from bot_content.models.reference import TextsReferenceLinks
+from bot_content.models.start import StartContent
+from bot_content.models.transcription import TranscriptionContent
+
+
 
 # Register your models here.
-models = [StartContent, ProfileContent, ShopContentPurchase, ShopContentInvoice, CallbackManageAccount,
-          BroadcastTexts, TranscriptionContent, TextsReferenceLinks, DownloadMediaContent
+models = [DownloadMediaContent, StartContent, DownloadKeyboard, TextsReferenceLinks, TranscriptionContent
 ]
 
 

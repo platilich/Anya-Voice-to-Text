@@ -1,5 +1,6 @@
 from bot.logger import logger
-from bot_content.models import get_content, TranscriptionContent
+from bot_content.models.transcription import TranscriptionContent
+from bot_content.services import get_content
 import os
 from aiogram.types import ReactionTypeEmoji
 import html

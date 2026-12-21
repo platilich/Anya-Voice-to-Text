@@ -22,7 +22,6 @@ from aiogram import Bot, Dispatcher
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from users.models import get_all_users, add_seconds
-from bot_content.models import get_content, BroadcastTexts
 from bot.handlers import register_all_handlers
 from bot.logger import logger
 from transcription.models import no_api_keys
@@ -56,23 +55,9 @@ async def broadcast_limits_updated(bot):
     users_id = await get_all_users()
 
 
-    data = await get_content(BroadcastTexts)
-    texts = data[0]
-    image = data[1]
-
-
-    msg = texts.text
-
     for user_id in users_id:
         try:
             await add_seconds(user_id, seconds=180)
-
-            await bot.send_photo(
-                chat_id=user_id,
-                photo=image,
-                caption=msg,
-                parse_mode='HTML'
-            )
 
 
         except Exception as e:

@@ -11,10 +11,19 @@ cache = TTLCache(maxsize=5, ttl=180)
 
 # Create your models here.
 class ShopMinutePrice(SingletonModel):
-    price = models.IntegerField(
-        blank=True,
-        default=1,
-        verbose_name='Package price 3 minutes'
+    package_lite = models.IntegerField(
+        default=3,
+        verbose_name='Price for package with 3 minutes'
+    )
+
+    package_standard = models.IntegerField(
+        default='6',
+        verbose_name='Price for package with 6 minutes'
+    )
+
+    package_pro = models.IntegerField(
+        default='9',
+        verbose_name='Price for package with 9 minutes'
     )
 
 
@@ -27,20 +36,18 @@ class ShopMinutePrice(SingletonModel):
 
 
 
-async def get_minute_price_package():
+async def get_price_packages():
     # --- if the value is in the cache, we return it ---
-    if "price" in cache:
-        return cache["price"]
+    if "packages" in cache:
+        return cache["packages"]
 
     # --- getting a new value from the database ---
-    result, created = await ShopMinutePrice.objects.aget_or_create(
-        defaults={'price': 1}
-    )
+    result, created = await ShopMinutePrice.objects.aget_or_create()
 
     # --- cached to reduce database load ---
-    cache["price"] = result.price
+    cache["packages"] = result
 
-    return result.price
+    return result
 
 
 

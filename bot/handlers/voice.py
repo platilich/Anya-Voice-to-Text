@@ -8,7 +8,8 @@ from bot.services.recognition import recognize
 from bot.keyboards.transcription import build_summarize_keyboard
 from bot.utils.cleanup import remove_temp_files
 from bot.logger import logger
-from bot_content.models import get_content, TranscriptionContent
+from bot_content.models.transcription import TranscriptionContent
+from bot_content.services import get_content
 from bot.middlewares.filters import check_user
 from bot.middlewares.permission_recognize import not_enough_minutes
 

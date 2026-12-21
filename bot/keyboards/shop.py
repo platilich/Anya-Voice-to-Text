@@ -1,5 +1,5 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from bot_content.models import ShopTextsInvoice, ShopTextsPurchase, get_content
+"""from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from bot_content.models.keyboards import ShopTextsInvoice, ShopTextsPurchase, get_content
 
 
 async def build_shop_keyboard(invoice_link):
@@ -23,4 +23,4 @@ async def build_shop_keyboard(invoice_link):
     )
 
 
-    return keyboard
+    return keyboard"""

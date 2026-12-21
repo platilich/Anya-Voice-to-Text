@@ -1,8 +1,8 @@
-from aiogram import Router, F, types
+"""from aiogram import Router, F, types
 from aiogram.types import CallbackQuery, InputMediaPhoto
 
 from bot.logger import logger
-from bot.keyboards.shop import build_shop_keyboard
+from bot.keyboards.shop import bui
 from middlewares.filters import user_spammer
 
 from shop.models import save_payment, update_status_payment, get_amount_when_created, get_minute_price_package
@@ -217,4 +217,4 @@ async def process_successful_payment(message: types.Message):
     await add_seconds(user_id, seconds=180)
     await update_status_payment(payload=payload, status='success')
 
-    logger.info('add 180 seconds')
+    logger.info('add 180 seconds')"""

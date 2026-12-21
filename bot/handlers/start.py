@@ -1,12 +1,17 @@
-from aiogram import Router, F
+from aiogram import Router
 from aiogram.filters import Command, CommandObject
-from aiogram.types import Message, CallbackQuery, InputMediaPhoto
+from aiogram.types import Message
 import html
 
-from bot_content.models import StartContent, TextsReferenceLinks, get_content
-from bot.middlewares.filters import check_user, user_spammer
+
+from bot_content.models.start import StartContent
+from bot_content.models.reference import TextsReferenceLinks
+from bot_content.services import get_content
+
+
+from bot.middlewares.filters import check_user
 from bot.logger import logger
-from bot.keyboards.home import build_home_keyboard
+
 
 
 
@@ -31,11 +36,6 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
 
-
-    # --- creating keyboard ---
-    keyboard = await build_home_keyboard()
-
-
     # --- loading content ---
     data = await get_content(StartContent)
 
@@ -58,8 +58,7 @@ async def cmd_start(message: Message, command: CommandObject):
             await message.answer_photo(
                 photo=image,
                 caption=response,
-                parse_mode='HTML',
-                reply_markup=keyboard
+                parse_mode='HTML'
             )
 
 
@@ -79,8 +78,7 @@ async def cmd_start(message: Message, command: CommandObject):
             chat_id=owner_url_user_id,
             photo=image,
             caption=response,
-            parse_mode='HTML',
-            reply_markup=keyboard
+            parse_mode='HTML'
         )
 
         return
@@ -102,51 +100,8 @@ async def cmd_start(message: Message, command: CommandObject):
         await message.answer_photo(
             caption=response,
             photo=image,
-            parse_mode='HTML',
-            reply_markup=keyboard
+            parse_mode='HTML'
         )
 
     except Exception as e:
         logger.info(f'failed send /start to {message.from_user.id}: {e}')
-
-
-
-
-@router.callback_query(F.data == 'go_back_to_home')
-async def func_go_back(callback: CallbackQuery):
-    user_id = callback.from_user.id
-    name = callback.from_user.first_name
-
-
-    if await user_spammer(user_id):
-        logger.info(f'the user has been marked as spam: {user_id}')
-        return
-
-
-
-    keyboard = await build_home_keyboard()
-
-
-
-    data = await get_content(StartContent)
-    texts = data[0]
-    image = data[1]
-
-    response = texts.start_text.replace('{name}', html.escape(name))
-
-
-    try:
-        logger.info('sending a message to user...')
-
-        await callback.message.edit_media(
-            media=InputMediaPhoto(
-                media=image,
-                caption=response,
-                parse_mode='HTML'
-            ),
-
-            reply_markup=keyboard
-        )
-
-    except Exception as e:
-        logger.info(f'failed send /start to {user_id}: {e}')
