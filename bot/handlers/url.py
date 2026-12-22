@@ -1,11 +1,14 @@
 from aiogram import F, Router
-from aiogram.types import Message, FSInputFile
+from aiogram.types import Message, FSInputFile, CallbackQuery
 from logger import logger
 from collections import defaultdict
 import asyncio
 from bot.middlewares.filters import check_user
 from bot.utils.download_vm import download_external
-
+from bot.keyboards.download import create_keyboard_choice
+from bot.utils.cleanup import remove_temp_files
+from bot_content.services import get_text_message
+from bot_content.models.download import DownloadMediaContent
 
 
 router = Router(name='url')
@@ -30,15 +33,100 @@ async def text_handler(message: Message):
     url = str(message.text)
 
 
+    pending_urls[user_id] = url
+
+
     if await check_user(message=message) == 'spammer':
         logger.info(f'the user has been marked as spam: {user_id}. Handler text (startswitch https)')
         return
 
 
-    async with user_locks[user_id]:
-        pending_urls[user_id] = url
 
-        path = await asyncio.to_thread(download_external, url)
+    keyboard = await create_keyboard_choice()
 
 
-        await message.answer_audio(FSInputFile(path))
+    await message.answer(text='Ссылку поймала!\n\nВыбери качество ниже', reply_markup=keyboard)
+
+
+
+
+
+@router.callback_query(F.data.startswith("selection_"))
+async def quality_selected(callback: CallbackQuery):
+    logger.info('got callback touch')
+
+    await callback.answer()
+
+
+
+    # --- getting texts ---
+    data = await get_text_message(DownloadMediaContent)
+
+    downloading_text = data.downloading_content_text
+    downloaded_content_text = data.downloaded_content_text
+    quality_is_not_available_text = data.quality_is_not_available
+    something_went_wrong_text = data.error_text
+
+
+    # --- getting url from list ---
+    url = pending_urls.pop(callback.from_user.id, None)
+    height = callback.data.removeprefix("selection_").removesuffix("p")
+
+
+    logger.info(f'--- required url: {url} ---')
+    logger.info(f'--- required quality: {height} ---')
+
+
+    # --- sending a status of downloading ---
+    await callback.message.delete() # --- removing the quality selection ---
+    status = await callback.message.answer(downloading_text, parse_mode='HTML')
+
+
+    path = None
+
+    try:
+        # --- we send the download in a separate stream ---
+        path, video_width, video_height = await asyncio.to_thread(download_external, url, height)
+
+
+        if path == 'error':
+            await status.edit_text(something_went_wrong_text, parse_mode='HTML')
+            return
+
+
+        if path == 'This quality is not available.':
+            await status.edit_text(quality_is_not_available_text, parse_mode='HTML')
+            return
+
+
+
+        # --- if audio, send like audio ---
+        if height == 'mp3':
+            await callback.message.answer_audio(FSInputFile(path))
+
+
+        # --- send like video ---
+        else:
+            response = downloaded_content_text.replace('{height}', height)
+
+            await callback.message.answer_video(
+                FSInputFile(path),
+                width=video_width,
+                height=video_height,
+                caption=response,
+                parse_mode='HTML')
+
+
+
+        await status.delete()
+
+
+
+    except Exception as e:
+        await status.edit_text(something_went_wrong_text, parse_mode='HTML')
+        logger.error(e)
+
+
+    finally:
+        if path is not None:
+            remove_temp_files([path])

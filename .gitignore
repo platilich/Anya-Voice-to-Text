@@ -15,4 +15,5 @@ tasks.txt
 bot.log
 bot/.DB_Store
 to_do.txt
+.dockerignore
 

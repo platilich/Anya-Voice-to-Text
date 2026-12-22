@@ -5,11 +5,8 @@ import html
 
 from bot.utils.download import download_file
 from bot.services.recognition import recognize
-from bot.keyboards.transcription import build_summarize_keyboard
 from bot.utils.cleanup import remove_temp_files
 from bot.logger import logger
-from bot_content.models.transcription import TranscriptionContent
-from bot_content.services import get_content
 from bot.middlewares.filters import check_user
 from bot.middlewares.permission_recognize import not_enough_minutes
 
@@ -21,7 +18,6 @@ from bot.messages.rejection_messages import (failed_downloaded_file,
                                             notify_admin_no_keys,
                                             gemini_limits_or_failed)
 
-from users.models import increase_count_recognise
 from collections import defaultdict
 from bot.services.cutback import make_text_shorter
 
@@ -111,6 +107,7 @@ async def handle_video_note(message: types.Message, bot: Bot):
         temp_files = []
 
         try:
+            logger.info(f'duration voice message: {duration_voice_message}')
             if await not_enough_minutes(message, duration_voice_message):
                 return
 
@@ -125,12 +122,15 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
             # --- increasing the time used for the limits ---
+
             await spend_seconds(user_id, duration_voice_message)
 
 
 
 
             # --- download the file ---
+            logger.info(f'message: {message}. file object: {file_obj}')
+
             try:
                 temp_files = await download_file(bot, message, file_obj)
 
@@ -152,31 +152,22 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
             logger.info(result)
 
-
-            data = await get_content(TranscriptionContent)
-            texts = data[0]
-
-            button_summarize_is_work = texts.summarize_button_is_active
-
             # --- if success ---
             if code == 0:
-                logger.info(f'recognised: {result}')
-
                 count_words = len(result.split())
 
 
-                # --- increase statistic ---
-                await increase_count_recognise(user_id)
 
 
-                if count_words > 4096:
-                    with open('anya-voice-to-text', 'w+') as file:
-                        file.write(str(result))
+                if count_words > 3096:
+                    short = await make_text_shorter(result)
+
+                    with open('anya-voice-to-text.txt', 'w+') as file:
+                        file.write(f'{short}\n\n\n{str(result)}')
                         file.close()
 
-
                     # --- create a file object ---
-                    file_to_send = FSInputFile(path="anya-voice-to-text")
+                    file_to_send = FSInputFile(path="anya-voice-to-text.txt")
 
                     await message.bot.send_document(chat_id=message.chat.id, document=file_to_send)
 
@@ -184,14 +175,13 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
 
 
-                if count_words > 50 and button_summarize_is_work:
-                    keyboard = await build_summarize_keyboard()
+                if count_words > 300:
+                    short = await make_text_shorter(result)
 
                     await message.reply(
-                        text=f'<blockquote>{html.escape(str(result))}</blockquote>',
+                        text=f'<blockquote>{short}</blockquote>\n\n<blockquote>{html.escape(str(result))}</blockquote>',
                         disable_web_page_preview=True,
-                        parse_mode='HTML',
-                        reply_markup=keyboard
+                        parse_mode='HTML'
                     )
 
                     return

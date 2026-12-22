@@ -116,7 +116,7 @@ async def get_api_key():
     data = await MainGeminiKey.objects.aget()
 
     # --- returning the keys in the dictionary ---
-    return [data.api_key]
+    return data.api_key
 
 
 

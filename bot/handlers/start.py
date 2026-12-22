@@ -6,13 +6,11 @@ import html
 
 from bot_content.models.start import StartContent
 from bot_content.models.reference import TextsReferenceLinks
-from bot_content.services import get_content
+from bot_content.services import get_text_message, get_image_message
 
 
 from bot.middlewares.filters import check_user
 from bot.logger import logger
-
-
 
 
 router = Router(name='start')
@@ -37,10 +35,8 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
     # --- loading content ---
-    data = await get_content(StartContent)
-
-    texts = data[0]
-    image = data[1]
+    texts = await get_text_message(StartContent)
+    image = await get_image_message(StartContent)
 
 
 
@@ -67,10 +63,8 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
         # --- for owner url: friend followed the link ---
-        data = await get_content(TextsReferenceLinks)
-
-        texts = data[0]
-        image = data[1]
+        texts = await get_text_message(TextsReferenceLinks)
+        image = await get_image_message(TextsReferenceLinks)
 
         response = texts.ref_link_success_owner.replace('{name}', html.escape(name))
 
@@ -86,10 +80,8 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
     # --- path ---
-    data = await get_content(StartContent)
-
-    texts = data[0]
-    image = data[1]
+    data = await get_text_message(StartContent)
+    image = await get_image_message(StartContent)
 
     response = texts.start_text.replace('{name}', html.escape(name))
 

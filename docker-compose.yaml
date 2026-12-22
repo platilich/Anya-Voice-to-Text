@@ -1,0 +1,22 @@
+services:
+  bot:
+    build: .
+    container_name: anya-bot
+    restart: unless-stopped
+    env_file: .env
+    working_dir: /app
+    command: python bot/main.py
+    volumes:
+      - .:/app
+      - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
+
+    networks:
+      anya-bot:
+
+networks:
+  anya-bot:
+    external: true
+
+volumes:
+  telegram-bot-api-data:
+    external: true

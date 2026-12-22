@@ -2,6 +2,9 @@
 from pathlib import Path
 import os
 import sys
+
+from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.client.telegram import TelegramAPIServer
 from dotenv import load_dotenv
 
 
@@ -21,7 +24,7 @@ django.setup()
 from aiogram import Bot, Dispatcher
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from users.models import get_all_users, add_seconds
+from users.models import get_all_users, add_seconds, TelegramBotUser
 from bot.handlers import register_all_handlers
 from bot.logger import logger
 from transcription.models import no_api_keys
@@ -47,7 +50,7 @@ if not token:
 
 
 
-async def broadcast_limits_updated(bot):
+async def broadcast_limits_updated():
     if await broadcast_not_work():
         return
 
@@ -74,7 +77,15 @@ async def main():
 
 
 
-    bot = Bot(token=token)
+
+    session = AiohttpSession(
+        api=TelegramAPIServer.from_base(
+            base='http://telegram-bot-api:8081',
+            is_local=True
+        )
+    )
+
+    bot = Bot(token=token, session=session)
     dp = Dispatcher()
 
 
@@ -95,7 +106,6 @@ async def main():
         trigger="cron",
         hour=scheduled_at.hour,
         minute=scheduled_at.minute,
-        args=[bot],
         id="daily_minutes",
         replace_existing=True,
     )

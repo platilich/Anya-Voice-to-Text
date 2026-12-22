@@ -9,7 +9,6 @@ async def create_keyboard_choice():
     btn_4k = InlineKeyboardButton(text='4K', callback_data='selection_2160p')
     btn_mp3 = InlineKeyboardButton(text='🎧 mp3', callback_data='selection_mp3')
 
-
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [btn_240p, btn_360p],
@@ -17,6 +16,5 @@ async def create_keyboard_choice():
             [btn_4k, btn_mp3],
         ]
     )
-
 
     return keyboard

@@ -3,6 +3,7 @@ from django.db.models import F
 from cachetools import TTLCache
 from math import inf
 
+from logger import logger
 
 cache = TTLCache(maxsize=inf, ttl=180)
 
@@ -13,11 +14,18 @@ class TelegramBotUser(models.Model):
     name = models.CharField(max_length=255, blank=True, verbose_name='Name')
     nickname = models.CharField(max_length=255, blank=True, null=True, verbose_name='Nickname')
 
+
+    language_choices = [
+        ('en', 'English'),
+        ('ru', 'Russian'),
+        ('sr', 'Serbian')
+    ]
+
+    language_code = models.CharField(max_length=2, choices=language_choices, default='en', verbose_name='Set language')
     is_banned = models.BooleanField(default=False, verbose_name='Is banned')
 
-    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance') # up to 600 seconds
-    balance_download = models.IntegerField(default=180, verbose_name='The number of minutes of video a person can download in a day.')
-    count_recognise = models.PositiveIntegerField(default=0, verbose_name='Number of recognise voice messages into text')
+    seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
+    count_recognise = models.IntegerField(default=0, verbose_name='Number of recognise voice messages into text')
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
 
@@ -53,21 +61,26 @@ async def get_data_user(user_id: int):
 
 
 
-async def increase_count_recognise(user_id: int):
-    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(count_recognise=F('count_recognise') + 1)
-
-
-
-async def get_voice_processed_over_time(user_id: int):
-    user_data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
-
-    return user_data.count_recognise
-
-
-
 async def get_all_users():
     return [user_id async for user_id in TelegramBotUser.objects.values_list("user_id", flat=True)]
 
+
+
+
+
+# --- manage account ---
+async def change_status_banned(user_id: int, is_banned: bool):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(is_banned=is_banned)
+
+
+async def user_banned(user_id: int):
+    if f'{user_id}_status' in cache:
+        return cache[f'{user_id}_status']
+
+    banned_user, created = await TelegramBotUser.objects.aget_or_create(user_id=user_id, defaults={"is_banned": False},)
+    cache[f'{user_id}_status'] = banned_user.is_banned
+
+    return cache[f'{user_id}_status']
 
 
 async def delete_account(user_id):
@@ -75,27 +88,7 @@ async def delete_account(user_id):
 
 
 
-async def change_status_banned(user_id: int, is_banned: bool):
-    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(is_banned=is_banned)
-
-
-
-async def user_banned(user_id: int):
-    if f'{user_id}_status' in cache:
-        return cache[f'{user_id}_status']
-
-
-
-    banned_user, created = await TelegramBotUser.objects.aget_or_create(user_id=user_id, defaults={"is_banned": False}, )
-
-
-    cache[f'{user_id}_status'] = banned_user.is_banned
-
-
-    return cache[f'{user_id}_status']
-
-
-
+# --- manage statistic (seconds_balance, count_recognise) ---
 async def spend_seconds(user_id: int, seconds: int):
     data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
@@ -108,28 +101,41 @@ async def spend_seconds(user_id: int, seconds: int):
 
 
     await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') - seconds)
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(count_recognise=F('count_recognise') + 1)
 
 
 
 async def add_seconds(user_id: int, seconds: int):
+    if seconds < 10:
+        seconds = 10
+
     await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') + seconds)
 
+
+async def return_seconds(user_id: int, seconds: int):
+    if seconds < 10:
+        seconds = 10
+
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('seconds_balance') + seconds)
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(seconds_balance=F('count_recognise') - 1)
 
 
 
 async def not_enough_seconds(user_id: int, seconds: int):
     data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
-    if data.seconds_balance - seconds >= 0:
-        return False
+    logger.info(f'--- balance user: {data.seconds_balance} ---')
+    logger.info(f'--- duration voice message: {seconds} ---')
 
-    return True
+    if data.seconds_balance - seconds < 0:
+        return True
+
+    return False
 
 
 
 
 async def get_usage_for_profile(user_id: int): # --- for profile, formatted time ---
-
     user, created = await TelegramBotUser.objects.aget_or_create(
         user_id=user_id,
         defaults={'seconds_balance': 180}
@@ -139,3 +145,16 @@ async def get_usage_for_profile(user_id: int): # --- for profile, formatted time
     time_str = f"{minutes:02}:{seconds:02}"
 
     return time_str
+
+
+
+
+# --- manage language ---
+async def set_language_code(user_id, language_code):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(language_code=language_code)
+
+
+
+async def get_language_code(user_id):
+    user_data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+    return user_data.language_code

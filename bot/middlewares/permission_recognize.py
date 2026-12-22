@@ -21,12 +21,14 @@ async def not_enough_minutes(message, duration_voice_message):
 
     user_id = message.from_user.id
 
+    logger.info('--- function not_enough_minutes ---')
+
     if duration_voice_message > 900:
         logger.info(f'voice too long | {user_id}')
         await send_more_than_fifteen_minutes(message)
         return True
 
-
+    logger.info('duration voice message is less than 15m')
 
     if await not_enough_seconds(user_id, duration_voice_message):
         logger.info(f'not enough seconds, user: {user_id}')

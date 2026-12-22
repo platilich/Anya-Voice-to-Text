@@ -26,7 +26,7 @@ class TranscriptionContent(SingletonModel):
 
 
     # --- USER LIMITS ---
-    limit_reached_image = models.ImageField(upload_to='added/', default='default/limits.jpeg', verbose_name='The image appears when user have limits')
+    image = models.ImageField(upload_to='added/', default='default/limits.jpeg', verbose_name='The image appears when user have limits')
 
 
     limit_reached_text = models.TextField(
@@ -63,6 +63,12 @@ class TranscriptionContent(SingletonModel):
             "👉 <i>Please add or update a key in the admin area, and I’ll be ready to help again 💛</i>"
         ),
         verbose_name='Message shown when Gemini API keys are unavailable'
+    )
+
+    about_limits = models.TextField(
+        max_length=500,
+        default='Without adding a key: you get 3 free minutes every day, and 3 minutes for each invited friend; you can also buy minutes in the store.\n'
+                'You can add your Gemini API key to the mini app; we will use it <b>only for you</b>. We will disable all limit restriction - all limits will be applied only to your Gemini key, regardless of the tariff.'
     )
 
 
