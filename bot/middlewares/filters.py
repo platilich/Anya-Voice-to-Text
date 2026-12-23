@@ -95,6 +95,10 @@ async def check_user(**kwargs):
 
 
 
+        return 'old'
+
+
+
     # --- if the user is new and arrived via a referral link ---
     if owner_url_user_id is not None and created:
         if await already_was_invited(user_id, owner_url_user_id):

@@ -10,8 +10,9 @@ from bot_content.services import get_text_message, get_image_message
 
 
 from bot.middlewares.filters import check_user
+from bot.keyboards.langauge import build_choice_lang_keyboard
 from bot.logger import logger
-
+from users.models import get_language_code
 
 router = Router(name='start')
 
@@ -34,11 +35,13 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
 
+    logger.info(f'--- USER STATUS: {status_user}')
+
+
     # --- loading content ---
     texts = await get_text_message(StartContent)
     image = await get_image_message(StartContent)
-
-
+    lang_code = await get_language_code(user_id)
 
 
 
@@ -79,21 +82,38 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
 
+
     # --- path ---
-    data = await get_text_message(StartContent)
-    image = await get_image_message(StartContent)
 
-    response = texts.start_text.replace('{name}', html.escape(name))
+    lang_code = await get_language_code(user_id)
+    texts = await get_text_message(StartContent)
 
 
-    try:
-        logger.info('sending a message to user...')
+    response = getattr(texts, f'start_text_{lang_code}')
 
+    response = response.replace('{name}', html.escape(name))
+
+
+
+    if status_user == 'old':
         await message.answer_photo(
             caption=response,
             photo=image,
             parse_mode='HTML'
         )
 
-    except Exception as e:
-        logger.info(f'failed send /start to {message.from_user.id}: {e}')
+
+        return
+
+
+
+    keyboard = await build_choice_lang_keyboard()
+
+    logger.info('sending a message to user...')
+
+    await message.answer_photo(
+        caption=response,
+        photo=image,
+        parse_mode='HTML',
+        reply_markup=keyboard
+    )

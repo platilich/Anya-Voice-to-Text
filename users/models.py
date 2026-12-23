@@ -3,7 +3,7 @@ from django.db.models import F
 from cachetools import TTLCache
 from math import inf
 
-from logger import logger
+from bot.logger import logger
 
 cache = TTLCache(maxsize=inf, ttl=180)
 

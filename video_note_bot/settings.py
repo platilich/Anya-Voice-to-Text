@@ -79,6 +79,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Application definition
 
 INSTALLED_APPS = [
+    'modeltranslation',
     'axes',
     'solo',
 
@@ -190,6 +191,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
+LANGUAGES = [("en", "English"), ("ru", "Russian"), ("sr", "Serbian")]
+MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
+
 
 LANGUAGE_CODE = 'en-us'
 

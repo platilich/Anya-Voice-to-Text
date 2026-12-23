@@ -1,7 +1,6 @@
 from django.db import models
 from solo.models import SingletonModel
 
-
 # Create your models here.
 class DownloadKeyboard(SingletonModel):
     btn_240p = models.CharField(max_length=255, default='240p', verbose_name='Button quality 240p')
