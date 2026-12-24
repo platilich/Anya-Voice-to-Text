@@ -13,6 +13,22 @@ services:
     networks:
       anya-bot:
 
+
+
+  web:
+    build: .
+    container_name: django-admin
+    restart: unless-stopped
+    env_file: .env
+    working_dir: /app
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    networks:
+      - anya-bot
+
 networks:
   anya-bot:
     external: true

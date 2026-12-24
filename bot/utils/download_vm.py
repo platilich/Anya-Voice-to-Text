@@ -63,11 +63,10 @@ def download_external(url, height):
             if height == "mp3":
                 filepath = Path(filepath).with_suffix(".mp3")
 
-
         logger.info(f'path: {filepath}')
 
 
-        return str(filepath), info.get("width"), info.get("height")
+        return filepath, info.get("width"), info.get("height")
 
 
 

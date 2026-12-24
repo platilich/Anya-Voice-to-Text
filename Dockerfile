@@ -28,5 +28,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN curl -fsSL https://deno.land/install.sh | sh
 ENV PATH="/root/.deno/bin:${PATH}"
 
-
 CMD ["python", "bot/main.py"]

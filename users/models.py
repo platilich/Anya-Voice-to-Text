@@ -54,10 +54,13 @@ async def save_or_update_user(user_id: int, name: str, nickname: str):
 
 
 
-async def get_data_user(user_id: int):
-    user = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+async def get_data_user(user_id):
+    result = []
 
-    return user
+    async for row in TelegramBotUser.objects.filter(user_id=user_id).values():
+        result.append(row)
+
+    return result
 
 
 
@@ -150,11 +153,15 @@ async def get_usage_for_profile(user_id: int): # --- for profile, formatted time
 
 
 # --- manage language ---
-async def set_language_code(user_id, language_code):
-    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(language_code=language_code)
+async def set_language_code(user_id, lang_code):
+    await TelegramBotUser.objects.filter(user_id=user_id).aupdate(language_code=lang_code)
 
 
 
 async def get_language_code(user_id):
+    data = await get_data_user(user_id)
+    logger.info(f'=== {data} ===')
     user_data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    logger.info(f'user data: {user_data}')
     return user_data.language_code

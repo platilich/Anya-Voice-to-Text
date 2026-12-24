@@ -44,6 +44,12 @@ async def cmd_start(message: Message, command: CommandObject):
     lang_code = await get_language_code(user_id)
 
 
+    logger.info(f'=== user_id: {user_id}. lang code: {lang_code} ===')
+
+    keyboard = await build_choice_lang_keyboard()
+
+
+
 
     if status_user == 'new_user_via_ref_link':
         logger.info('user is new and from ref link!')
@@ -57,7 +63,8 @@ async def cmd_start(message: Message, command: CommandObject):
             await message.answer_photo(
                 photo=image,
                 caption=response,
-                parse_mode='HTML'
+                parse_mode='HTML',
+                reply_markup=keyboard
             )
 
 
@@ -84,13 +91,10 @@ async def cmd_start(message: Message, command: CommandObject):
 
 
     # --- path ---
-
-    lang_code = await get_language_code(user_id)
     texts = await get_text_message(StartContent)
 
 
     response = getattr(texts, f'start_text_{lang_code}')
-
     response = response.replace('{name}', html.escape(name))
 
 
@@ -105,9 +109,6 @@ async def cmd_start(message: Message, command: CommandObject):
 
         return
 
-
-
-    keyboard = await build_choice_lang_keyboard()
 
     logger.info('sending a message to user...')
 
