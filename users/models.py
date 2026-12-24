@@ -35,7 +35,7 @@ class TelegramBotUser(models.Model):
 
 
     def __str__(self):
-        return f"{self.name} {self.user_id}"
+        return str(f'{self.name} {self.user_id}')
 
 
 
@@ -159,8 +159,6 @@ async def set_language_code(user_id, lang_code):
 
 
 async def get_language_code(user_id):
-    data = await get_data_user(user_id)
-    logger.info(f'=== {data} ===')
     user_data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
 
     logger.info(f'user data: {user_data}')

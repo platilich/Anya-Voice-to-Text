@@ -18,7 +18,7 @@ class NativeSingleModel(TranslationAdmin, SingletonModelAdmin):
 
 @register(StartContent)
 class StartContentTranslationOption(TranslationOptions):
-    fields = ('start_text', 'start_text_invited_user')
+    fields = ('start_text', 'start_text_invited_user', 'lang_changed')
 
 
 @register(DownloadMediaContent)
@@ -42,8 +42,6 @@ class TranscriptionContentTranslationOption(TranslationOptions):
     fields = ('new_attempt_recognise', 'service_unavailable',
               'gemini_limits_ended', 'limit_reached_text',
               'too_long_text', 'failed_downloading', 'failed_downloading', 'admin_keys', 'about_limits')
-
-
 
 
 

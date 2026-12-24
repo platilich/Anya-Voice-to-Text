@@ -30,6 +30,12 @@ class StartContent(SingletonModel):
     )
 
 
+    lang_changed = models.TextField(
+        default='Language successfully changed',
+        verbose_name='Notification that the language has been successfully changed'
+    )
+
+
 
     def __str__(self):
         return 'Handler /start message settings'
