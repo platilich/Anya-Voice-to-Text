@@ -21,8 +21,7 @@ from bot.messages.rejection_messages import (failed_downloaded_file,
 from collections import defaultdict
 from bot.services.cutback import make_text_shorter
 
-from users.models import spend_seconds, add_seconds
-
+from users.models import spend_seconds, add_seconds, user_dont_added_link_in_bio
 
 
 
@@ -38,7 +37,6 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
         user_locks[user_id] = asyncio.Lock() # --- add user into the list ---
 
     return user_locks[user_id]
-
 
 
 
@@ -90,6 +88,10 @@ async def send_start_recognise(user_id, path: str):
 @router.message(F.voice | F.video_note)
 async def handle_video_note(message: types.Message, bot: Bot):
     user_id = message.from_user.id
+
+    user = await message.bot.get_chat(chat_id=user_id)
+    bio = user.bio
+
     file_obj = message.voice or message.video_note
     duration_voice_message = file_obj.duration
 
@@ -100,6 +102,10 @@ async def handle_video_note(message: types.Message, bot: Bot):
     if await check_user(message=message, duration_voice_message=duration_voice_message) == 'bad':
         return
 
+
+    if await user_dont_added_link_in_bio(user_id, bio):
+        await message.answer('Please add your personal link to profile to continue recognising voice message')
+        return
 
 
     # --- execution queue ---
@@ -237,41 +243,3 @@ async def handle_video_note(message: types.Message, bot: Bot):
 
             except Exception as e:
                 logger.info(f"the user's temporary files could not be deleted: {e}")
-
-
-
-
-@router.callback_query(F.data == "go_summarize")
-async def handler_cut_back(callback: CallbackQuery):
-    await callback.answer()
-
-    logger.info('callback go_summarize pressed')
-
-    user_id = callback.from_user.id
-
-    if await check_user(user_id):
-        logger.info(f'callback go_summarize. the user has been marked as spam: {user_id}.')
-        return
-
-    message_text = str(callback.message.text)
-
-    logger.info('got a callback summarize')
-
-    # --- remove button ---
-    await callback.message.edit_reply_markup(reply_markup=None)
-
-    # --- answer on callback ---
-    await callback.answer()
-
-
-    logger.info('btn summarize pressed')
-    short_text = await make_text_shorter(message_text)
-
-
-
-    await callback.message.answer(
-        text=f'<blockquote>{html.escape(short_text)}</blockquote>',
-        parse_mode='HTML',
-        disable_web_page_preview=True
-
-    )

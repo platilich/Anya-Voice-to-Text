@@ -12,18 +12,7 @@ os.makedirs(BASE_DIR / TEMP_DIR, exist_ok=True)
 
 
 
-async def get_video_size_mb(url: str):
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True}
-
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=False)
-
-    size = info.get("filesize") or info.get("filesize_approx")
-    return round(size / (1024 * 1024), 2) if size is not None else None
-
-
-
-def auto_config(height):
+def auto_config(height, progress):
     final_paths = []
 
     for_video = {
@@ -32,6 +21,7 @@ def auto_config(height):
         "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
         "restrictfilenames": True,
         "post_hooks": [lambda path: final_paths.append(path)],
+        "progress_hooks": [progress]
     }
 
     for_audio = {
@@ -43,6 +33,7 @@ def auto_config(height):
             "preferredcodec": "mp3",
             "preferredquality": "0",  # лучшее VBR-качество при конвертации в MP3
         }],
+        "progress_hooks": [progress]
     }
 
     if height == 'mp3':
@@ -52,9 +43,34 @@ def auto_config(height):
     return for_video
 
 
-def download_external(url, height):
+
+
+def download_external(url, height, loop, queue):
     try:
-        configuration = auto_config(height)
+        # --- функцию progress вызывает сама библиотека yt-dlp, и словарь data тоже автоматический, в нем содержится информация о загрузки ---
+        def progress(data):
+            if data["status"] != "downloading":
+                return
+
+            progress_info = {
+                "percent": data.get("_percent_str", "").strip(),
+                "eta": data.get("_eta_str", "").strip() or "неизвестно",
+            }
+
+
+            percent = progress_info['percent']
+            rounded_percent = round(int(percent))
+            #eta = progress_info('eta')
+
+
+
+
+            # Функция скачивания работает в отдельном потоке,
+            # поэтому передаём обновление в asyncio через event loop.
+            loop.call_soon_threadsafe(queue.put_nowait, rounded_percent)
+
+        configuration = auto_config(height, progress)
+
 
         with yt_dlp.YoutubeDL(configuration) as ydl:
             info = ydl.extract_info(url, download=True)
@@ -64,7 +80,6 @@ def download_external(url, height):
                 filepath = Path(filepath).with_suffix(".mp3")
 
         logger.info(f'path: {filepath}')
-
 
         return filepath, info.get("width"), info.get("height")
 

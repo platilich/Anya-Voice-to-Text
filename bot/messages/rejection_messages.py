@@ -1,22 +1,24 @@
 from bot.logger import logger
 from bot_content.models.transcription import TranscriptionContent
-from bot_content.services import get_text_message, get_image_message
+from bot_content.services import get_text_message
 import os
 from aiogram.types import ReactionTypeEmoji
 import html
 
+from users.models import get_language_code
 
 
 async def send_more_than_fifteen_minutes(message):
+    user_id = message.from_user.id
+    lang_code = await get_language_code(user_id)
+
     try:
         texts = await get_text_message(TranscriptionContent)
-
-        response = texts.too_long
+        response = getattr(texts, f'too_long_{lang_code}')
 
         await message.answer(
             text=html.escape(response),
             parse_mode='HTML'
-
         )
 
 
@@ -27,8 +29,12 @@ async def send_more_than_fifteen_minutes(message):
 
 
 async def failed_downloaded_file(message):
+    user_id = message.from_user.id
+
+    lang_code = await get_language_code(user_id)
+
     texts = await get_text_message(TranscriptionContent)
-    response = texts.failed_downloading
+    response = getattr(texts, f'failed_downloading_{lang_code}')
 
 
     try:
@@ -49,7 +55,11 @@ async def failed_downloaded_file(message):
 
 # --- function for sending error messages to user ---
 async def failed_message(message):
-    logger.info(f'send service unavailable | {message.from_user.id}')
+    user_id = message.from_user.id
+
+    logger.info(f'send service unavailable | {user_id}')
+
+    lang_code = await get_language_code(user_id)
 
     # --- inform the user about the error ---
     # --- reaction emoji and sticker ---
@@ -57,7 +67,7 @@ async def failed_message(message):
 
     # --- send message about error ---
     texts = await get_text_message(TranscriptionContent)
-    response = texts.service_unavailable
+    response = getattr(texts, f'service_unavailable_{lang_code}')
 
     await message.answer(text=html.escape(response), parse_mode='HTML')
 
@@ -101,8 +111,11 @@ async def send_message_not_enough_seconds(message):
     name = message.from_user.first_name
 
 
+    lang_code = await get_language_code(user_id)
+
     # --- getting a text for message from limits text ---
     texts = await get_text_message(TranscriptionContent)
+    texts = getattr(texts, f'about_limits_{lang_code}')
     response = texts.about_limits.replace('{name}', html.escape(name or ''))
 
 
@@ -117,8 +130,11 @@ async def send_message_not_enough_seconds(message):
 
 
 async def gemini_limits(message):
+    user_id = message.from_user.id
+    lang_code = await get_language_code(user_id)
+
     texts = await get_text_message(TranscriptionContent)
-    response = texts.gemini_limits_ended
+    response = getattr(texts, f'gemini_limits_ended_{lang_code}')
 
     await message.answer(
         text=response,
@@ -130,8 +146,7 @@ async def gemini_limits(message):
 
     if admin_id:
         logger.info(f'notify admin {admin_id}')
-
-        response = texts.admin_limits
+        response = texts.admin_keys
 
         try:
             await message.bot.send_message(
@@ -152,8 +167,13 @@ async def gemini_limits(message):
 
 
 async def send_message_little_longer(message):
+    user_id = message.from_user.id
+
+    lang_code = await get_language_code(user_id)
+
+
     texts = await get_text_message(TranscriptionContent)
-    response = texts.new_attempt_recognise
+    response = getattr(texts, f'new_attempt_recongnise_{lang_code}')
 
     await message.answer(
         text=html.escape(response),
@@ -164,17 +184,19 @@ async def send_message_little_longer(message):
 
 
 async def gemini_limits_or_failed(message):
-    logger.info(f'send service unavailable | {message.from_user.id}')
+    user_id = message.from_user.id
+
+    logger.info(f'send service unavailable | {user_id}')
 
     # --- inform the user about the error ---
     # --- reaction emoji and sticker ---
     await message.react([ReactionTypeEmoji(emoji="😢")])
 
+    lang_code = await get_language_code(user_id)
 
     # --- send message about error ---
     texts = await get_text_message(TranscriptionContent)
-    response = texts.service_unavailable
-
+    response = getattr(texts, f'service_unavailable_{lang_code}')
 
     await message.answer(response, parse_mode='HTML')
 
@@ -184,7 +206,7 @@ async def gemini_limits_or_failed(message):
 
     if admin_id:
         logger.info(f'notify admin {admin_id}')
-        response = texts.admin_limits
+        response = texts.admin_keys
 
         try:
             await message.bot.send_message(

@@ -1,14 +1,21 @@
 from aiogram import F, Router
 from aiogram.types import Message, FSInputFile, CallbackQuery
+
+
 from logger import logger
 from collections import defaultdict
 import asyncio
+
+
 from bot.middlewares.filters import check_user
 from bot.utils.download_vm import download_external
 from bot.keyboards.download import create_keyboard_choice
 from bot.utils.cleanup import remove_temp_files
 from bot_content.services import get_text_message
 from bot_content.models.download import DownloadMediaContent
+
+from users.models import user_dont_added_link_in_bio
+
 
 
 router = Router(name='url')
@@ -53,10 +60,26 @@ async def text_handler(message: Message):
 
 @router.callback_query(F.data.startswith("selection_"))
 async def quality_selected(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    user = await callback.bot.get_chat(chat_id=user_id)
+    logger.info(f'=== user data: {user} ===')
+    with open('file.txt', 'w+') as file:
+        file.write(str(user))
+        file.close()
+
+
+    bio = user.bio
+
     logger.info('got callback touch')
 
     await callback.answer()
 
+
+
+    if await user_dont_added_link_in_bio(user_id, bio):
+        await callback.answer('Please add your personal link to profile to continue recognising voice message')
+        return
 
 
     # --- getting texts ---
@@ -86,7 +109,22 @@ async def quality_selected(callback: CallbackQuery):
 
     try:
         # --- we send the download in a separate stream ---
-        path, video_width, video_height = await asyncio.to_thread(download_external, url, height)
+        loop = asyncio.get_running_loop()
+        queue = asyncio.Queue()
+
+        download_task = asyncio.create_task(asyncio.to_thread(download_external, url, height, loop, queue))
+
+
+        while not download_task.done():
+            try:
+                percent = await asyncio.wait_for(queue.get(), timeout=1)
+                await status.edit_text(f"<b>Downloading:</b> {percent}%", parse_mode='HTML')
+
+            except asyncio.TimeoutError:
+                pass
+
+
+        path, video_width, video_height = await download_task
 
 
         if path == 'error':

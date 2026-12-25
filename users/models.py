@@ -163,3 +163,22 @@ async def get_language_code(user_id):
 
     logger.info(f'user data: {user_data}')
     return user_data.language_code
+
+
+
+
+async def user_dont_added_link_in_bio(user_id, bio):
+    logger.info(f'=== user: {user_id} | bio: {bio} ===')
+    url = f'https://t.me/anya_voice_to_text_bot?start={user_id}'
+
+    data = await TelegramBotUser.objects.filter(user_id=user_id).aget()
+
+    if data.count_recognise < 3 or str(url) in str(bio):
+        return False
+
+
+    return True
+
+
+async def added_bio(user_id):
+    pass

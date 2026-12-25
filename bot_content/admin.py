@@ -26,12 +26,6 @@ class DownloadMediaContentTranslationOption(TranslationOptions):
     fields = ('invalid_link', 'downloading_content_text', 'downloaded_content_text', 'error_text', 'quality_is_not_available')
 
 
-
-@register(DownloadKeyboard)
-class DownloadKeyboardTranslationOption(TranslationOptions):
-    fields = ('btn_240p', 'btn_360p', 'btn_480p', 'btn_720p', 'btn_4k', 'btn_mp3')
-
-
 @register(TextsReferenceLinks)
 class TextReferenceLinksTranslationOption(TranslationOptions):
     fields = ('ref_link_success_new_user', 'ref_link_success_owner')
@@ -54,7 +48,7 @@ class DownloadMediaContentAdmin(NativeSingleModel):
     pass
 
 
-@admin.register(DownloadKeyboard)
+admin.site.register(DownloadKeyboard)
 class DownloadKeyboardContentAdmin(NativeSingleModel):
     pass
 
