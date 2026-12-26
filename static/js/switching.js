@@ -8,13 +8,17 @@ let btn_shop = document.getElementById('btn_shop');
 let btn_settings = document.getElementById('btn_settings');
 
 
+let windows = document.querySelectorAll('.content_block')
 let tabs = document.querySelectorAll('.tab');
-
 
 
 function CleanStatusTabs() {
     tabs.forEach(
         btn => btn.classList.remove('active')
+    )
+
+    windows.forEach(
+        window => window.classList.remove('block')
     )
 }
 

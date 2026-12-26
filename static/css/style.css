@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,317;1,317&display=swap');
 
 
 :root {
@@ -8,14 +9,17 @@
 
     --line: rgba(220, 214, 180, 0.12); /* мягкий песочный разделитель */
 
-    --text: #F5F5F5;        /* песочный вместо резкого белого */
-    --muted: #708499;       /* приглушённая бирюза для подписей */
+
+    --text-base: #B7D8E8;       /* имя и основные значения */
+    --text-muted: #A7B4C2;      /* подписи и вторичная информация */
+    --text-accent: #6CCBB8;
+
 
     --radius: 16px;
     --glass: rgba(28, 34, 41, 0.45);
     --glass-border: rgba(255, 255, 255, 0.12);
     --glass-highlight: rgba(255, 255, 255, 0.18);
-    --accent: #F2F4F3;
+    --accent: #6CCBB8;
 }
 
 *, *::before, *::after {
@@ -30,7 +34,6 @@ html, body {
     max-width: 100%;
     overflow-x: hidden;
     background-color: var(--bg);
-    color: var(--text);
     font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-weight: 500;
 
@@ -52,9 +55,11 @@ header{
 
 main {
     display: flex;
+    flex-direction: column;
 
-    justify-content: start;
+    justify-content: center;
     align-items: center;
+
 
 
     flex: 1;
@@ -66,9 +71,13 @@ main {
 
 
 
+    a {
+        color: var(--text-accent);
+    }
+
 }
 
-#profile_block, #shop_block, #settings_block {
+.content_block {
     width: 100%;
 
 
@@ -78,6 +87,31 @@ main {
     background-color: var(--card);
 
     border: 1px solid var(--glass-border);
+}
+
+
+.block__header {
+    color: var(--text-base);
+}
+
+p {
+    color: var(--text-muted);
+}
+
+.accent_text {
+    color: var(--text-accent);
+    font-family: "Roboto Mono", monospace;
+}
+
+
+
+
+code {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    font-family: "SFMono-Regular", Consolas, monospace;
 }
 
 
@@ -91,7 +125,7 @@ footer {
     grid-template-columns: repeat(3, 1fr);
     gap: 5%;
     margin: 2%;
-    height: 7%;
+    height: 6.5%;
     padding: 6px;
     border-radius: calc(var(--radius) + 6px);
     background: var(--glass);
@@ -113,7 +147,6 @@ footer {
 
     border: 1px solid transparent;
     background: transparent;
-    color: var(--text);
     padding: 0;
     cursor: pointer;
     transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
@@ -130,9 +163,6 @@ footer {
 .tab.active,
 .tab[aria-selected="true"] {
     background: var(--accent);
-    box-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
     svg {
         filter: invert(0);

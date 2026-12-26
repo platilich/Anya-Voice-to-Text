@@ -1,32 +1,86 @@
 {% load static %}
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <script defer src="{% static 'js/script.js' %}"></script>
-    <script src="/static/js/script"></script>
-    <link rel="stylesheet" href="/static/css/style.css">
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <title>Document</title>
+
+    <script src="{% static 'js/switching.js' %}"></script>
+    <script src="{% static 'js/shop_content.js' %}"></script>
+
+    <title>Anya Voice to Text</title>
 </head>
 <body>
     <main>
-        <section class="user_data">
-            <h3 class="user_data__title">Name: <span id="name" class="user_data__data"></span>Wolf</h3>
+        <section id="profile_block" class="content_block">
+            <h3 class="block__header">Profile</h3>
             <hr>
-            <h3 class="user_data__title">Nickname: <span id="nickname"></span>@wolf</h3>
+            <p class="user_data__title">Name: <span id="name" class="accent_text">Wolf</span></p>
             <hr>
-            <h3 class="user_data__title">Balance: <span id="seconds_balance"></span>05:00</h3>
+            <p class="user_data__title">Nickname: <span id="nickname" class="accent_text">@wolf</span></p>
             <hr>
-            <h3 class="user_data__title">Recognitions: <span id="recognitions"></span>39</h3>
+            <p class="user_data__title">Balance: <span id="seconds_balance" class="accent_text">5:00</span></p>
             <hr>
-            <h3 class="user_data__title">Registered at: <span id="registered"></span>11/5/25</h3>
+            <p class="user_data__title">Recognitions: <span id="recognitions" class="accent_text">12</span></p>
+            <hr>
+            <p class="user_data__title">Registered at: <span id="registered" class="accent_text">3/11/17</span></p>
         </section>
 
 
-        <section class="settings">
-            <h3>Hello</h3>
+        <section id="shop_block" class="content_block">
+            <h3 class="block__header">Shop</h3>
+            <hr>
+
+            <section id="suggestion_plus">
+                <p>Advantage subscription plus: </p>
+                <ul>
+                    <li class="accent_text">No ads</li>
+                    <li class="accent_text">Increased limits x3</li>
+                </ul>
+
+                <p>The Plus registration process<br>takes place inside the bot by command</p>
+                <code class="accent_text">/buy_plus</code>
+            </section>
+
+            <section id="issued_plus">
+                <p>You have a Plus subscription.</p>
+                <p>Your subscription is valid until<span id="plus_end_at"></span></p>
+                <ul>
+                    <li>No ads</li>
+                    <li>Increased limits x3</li>
+                </ul>
+            </section>
+
+        </section>
+
+        <section id="settings_block" class="content_block">
+            <section>
+                <h3 class="block__header">Account</h3>
+                <p>Use the bot menu to delete your account</p>
+                <code class="accent_text">/delete_my_account</code>
+            </section>
+
+            <hr>
+
+            <section>
+                <h3 class="block__header">Language</h3>
+                <p>Use the bot menu to change the language</p>
+                <code class="accent_text">/change_language</code>
+            </section>
+
+            <hr>
+
+            <section>
+                <h3 class="block__header">About</h3>
+                <p>Version: v0.1</p>
+                <p>Made by: Plat Ilich</p>
+                <p>Project: <a href="https://github.com/platilich/Anya-Voice-to-Text" target="_blank">GitHub</a></p>
+            </section>
+
+
         </section>
 
     </main>
@@ -45,6 +99,5 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M9.25,22l-0.4-3.2q-0.32-0.13-0.61-0.3T7.68,18.13L4.7,19.38L1.95,14.63l2.58-1.95Q4.5,12.5 4.5,12.34q0-0.16 0-0.34t0-0.34t0.03-0.34L1.95,9.38L4.7,4.63L7.68,5.88Q7.95,5.68 8.25,5.5t0.6-0.3L9.25,2h5.5l0.4,3.2q0.33,0.13 0.61,0.3t0.56,0.38L19.3,4.63l2.75,4.75l-2.57,1.95q0.02,0.18 0.02,0.34t0,0.34t0,0.34t-0.05,0.34l2.57,1.95l-2.75,4.75l-2.95-1.25q-0.27,0.2-0.57,0.38t-0.6,0.3L14.75,22H9.25ZM11,20h1.98l0.35-2.65q0.78-0.2 1.44-0.59t1.21-0.94l2.47,1.03l0.98-1.7l-2.15-1.63q0.13-0.35 0.17-0.74T17.5,12t-0.05-0.79q-0.05-0.39-0.17-0.74l2.15-1.63l-0.98-1.7L15.98,8.2q-0.55-0.57-1.21-0.96T13.33,6.65L13,4H11.03L10.68,6.65Q9.9,6.85 9.24,7.24T8.03,8.17L5.55,7.15L4.58,8.85l2.15,1.6Q6.6,10.83 6.55,11.2T6.5,12q0,0.4 0.05,0.77t0.17,0.75L4.58,15.15l0.98,1.7L8.03,15.8q0.55,0.58 1.21,0.96t1.44,0.59L11,20Zm1.05-4.5q1.45,0 2.47-1.03T15.55,12T14.53,9.52T12.05,8.5q-1.47,0-2.49,1.02T8.55,12t1.01,2.47t2.49,1.03ZM12,12Z"/></svg>
         </button>
     </footer>
-
 </body>
 </html>
