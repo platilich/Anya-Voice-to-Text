@@ -29,8 +29,8 @@ class TelegramBotUser(models.Model):
 
 
     plus_status = models.BooleanField(default=False, verbose_name='Status subscription')
-    plus_issued = models.DateField(verbose_name='The subscription has been issued.')
-    expiration_plus = models.DateField(verbose_name='The subscription will end.')
+    plus_issued = models.DateField(null=True, verbose_name='The subscription has been issued.')
+    expiration_plus = models.DateField(null=True, verbose_name='The subscription will end.')
 
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')

@@ -1,7 +1,4 @@
 let app = window.Telegram?.WebApp; // получаем данные от телеграм
-let status = document.getElementById('status') // метка статус
-let profile = document.querySelector('#profile') // метка profile
-
 
 
 async function loadProfile() {
@@ -14,33 +11,29 @@ async function loadProfile() {
         return;
     }
 
-    try {
-        const response = await fetch('/api/me', {
-            headers: {
+    const response = await fetch('/api/me/', {
+        headers: {
                 'X-Telegram-Init-Data': app.initData
-            }
-        })
-
-        const result = await response.json()
-
-        if (!response.ok) {
-            throw new Error(result.error || 'Error during loading profile')
         }
+    })
 
-        const user = result.user
+    const result = await response.json()
 
-        document.getElementById('name').textContent = user.name
-        document.getElementById('nickname').textContent = user.nickname
-        document.getElementById('seconds_balance').textContent = user.seconds_balance
-        document.getElementById('recognitions').textContent = user.recognitions
-        document.getElementById('registered').textContent = user.registated
-
-
-
-
-    } catch (error) {
-        status.textContent = error.message
+    if (!response.ok) {
+        throw new Error(result.error || 'Error during loading profile')
     }
+
+    const user = result.user
+
+    document.getElementById('name').textContent = user.name
+    document.getElementById('nickname').textContent = user.nickname
+    document.getElementById('seconds_balance').textContent = user.seconds_balance
+    document.getElementById('count_recognise').textContent = user.count_recognise
+    document.getElementById('registered').textContent = user.created_at
+
+
+
+
 
 
 

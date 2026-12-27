@@ -23,7 +23,7 @@
             <hr>
             <p class="user_data__title">Balance: <span id="seconds_balance" class="accent_text"></span></p>
             <hr>
-            <p class="user_data__title">Recognitions: <span id="recognitions" class="accent_text"></span></p>
+            <p class="user_data__title">Recognitions: <span id="count_recognise" class="accent_text"></span></p>
             <hr>
             <p class="user_data__title">Registered at: <span id="registered" class="accent_text"></span></p>
         </section>
@@ -100,8 +100,9 @@
     </footer>
 
 
-    <script src="{% static 'js/script.js' }"></script>
-    <script src="{% static 'js/switching.js' %}"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script defer src="{% static 'js/switching.js' %}"></script>
     <script src="{% static 'js/shop_content.js' %}"></script>
 
 </body>

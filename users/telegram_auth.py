@@ -7,7 +7,6 @@ from urllib.parse import parse_qsl
 
 
 def validate_init_data(raw_data, bot_token):
-    return True
     if not raw_data or len(raw_data) > 10_000:
         return None
 
