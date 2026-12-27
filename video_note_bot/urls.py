@@ -22,19 +22,16 @@ from django.urls import path
 # --- mini app display ---
 from users import views
 
+from users.api import me, get_status_subscription
 
-from users.api import me, delete_account, api_update_balance
-from shop.api import get_shop_data
 
 urlpatterns = [
-    path('admin_panel/', admin.site.urls),
+    path('admin/', admin.site.urls),
 
     # --- mini app ведет на страницу ---
     path('miniapp/', views.miniapp_page, name='miniapp'),
 
     # --- отсюда берем данные для отображения ---
     path('api/me/', me),
-    path('api/shop/', get_shop_data),
-    path('api/delete_account/', delete_account),
-    path('api/', api_update_balance)
+    path('api/shop/', get_status_subscription),
 ]

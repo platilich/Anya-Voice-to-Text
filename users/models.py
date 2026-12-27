@@ -27,6 +27,12 @@ class TelegramBotUser(models.Model):
     seconds_balance = models.IntegerField(default=180, verbose_name='Seconds balance')
     count_recognise = models.IntegerField(default=0, verbose_name='Number of recognise voice messages into text')
 
+
+    plus_status = models.BooleanField(default=False, verbose_name='Status subscription')
+    plus_issued = models.DateField(verbose_name='The subscription has been issued.')
+    expiration_plus = models.DateField(verbose_name='The subscription will end.')
+
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Registered')
 
 
@@ -178,7 +184,3 @@ async def user_dont_added_link_in_bio(user_id, bio):
 
 
     return True
-
-
-async def added_bio(user_id):
-    pass

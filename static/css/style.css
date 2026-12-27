@@ -44,6 +44,8 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
+
+    padding: 5%;
 }
 
 header{
@@ -59,16 +61,13 @@ main {
 
     justify-content: center;
     align-items: center;
-
+    align-content: center;
 
 
     flex: 1;
 
 
-
     margin: 0;
-    padding: 5%;
-
 
 
     a {
@@ -82,6 +81,7 @@ main {
 
 
     padding: 5%;
+
 
     border-radius: var(--radius);
     background-color: var(--card);
@@ -124,8 +124,7 @@ footer {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 5%;
-    margin: 2%;
-    height: 6.5%;
+    height: 50px;
     padding: 6px;
     border-radius: calc(var(--radius) + 6px);
     background: var(--glass);
@@ -136,6 +135,8 @@ footer {
         inset 0 1px 0 var(--glass-highlight),
         inset 0 -1px 0 rgba(255, 255, 255, 0.04),
         0 10px 30px rgba(0, 0, 0, 0.45);
+
+
 }
 
 

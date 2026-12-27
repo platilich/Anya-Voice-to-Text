@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     issued_plus.style.display = 'none';
 
 
-    const response = await fetch('/api/me', {
+    const response = await fetch('/api/shop', {
         headers: {
             'X-Telegram-Init-Data': app.initData
         }
@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', async function() {
         throw new Error(result.error || 'Error during loading profile');
     }
 
-    const user = result.user;
+    const user = result.status;
 
-    let user_have_subscribe = user.subscribe_status;
+    let user_have_subscribe = user.subsc;
 
 
     if (user_have_subscribe) {

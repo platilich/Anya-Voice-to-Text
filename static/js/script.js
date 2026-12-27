@@ -29,10 +29,11 @@ async function loadProfile() {
 
         const user = result.user
 
-        document.querySelector('#name').textContent = user.name
-        document.querySelector('#nickname').textContent = user.nickname
-        document.querySelector('#balance').textContent = user.seconds_balance
-        document.querySelector('#recognitions').textContent = user.recognitions
+        document.getElementById('name').textContent = user.name
+        document.getElementById('nickname').textContent = user.nickname
+        document.getElementById('seconds_balance').textContent = user.seconds_balance
+        document.getElementById('recognitions').textContent = user.recognitions
+        document.getElementById('registered').textContent = user.registated
 
 
 

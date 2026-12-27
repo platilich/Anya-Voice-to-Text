@@ -2,9 +2,8 @@ import os
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
-from .models import TelegramBotUser, delete_account, add_seconds
+from .models import TelegramBotUser
 from .telegram_auth import validate_init_data
-import asyncio
 
 
 @require_GET
@@ -36,7 +35,7 @@ def me(request):
 
 
 @require_GET
-def api_delete_account(request):
+def get_status_subscription(request):
     token = os.getenv('TOKEN')
     init_data = request.headers.get('X-Telegram-Init-Data', '')
 
@@ -45,26 +44,7 @@ def api_delete_account(request):
         return JsonResponse({'error': "We couldn't check Telegram."}, status=401)
 
 
-    user_id = telegram_user['id']
-
-    asyncio.to_thread(delete_account, user_id)
-
-    return JsonResponse({'status': 'success'})
+    status_user = telegram_user['plus_status']
 
 
-
-@require_GET
-def api_update_balance(request):
-    token = os.getenv('TOKEN')
-    init_data = request.headers.get('X-Telegram-Init-Data', '')
-
-    telegram_user = validate_init_data(init_data, token) if token else None
-    if not telegram_user:
-        return JsonResponse({'error': "We couldn't check Telegram."}, status=401)
-
-
-    user_id = telegram_user['id']
-
-    # добавить защиту и проверку на оплату
-
-    asyncio.to_thread(add_seconds, user_id)
+    return JsonResponse({'status': status_user})
