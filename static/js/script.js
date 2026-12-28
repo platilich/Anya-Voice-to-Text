@@ -40,6 +40,7 @@ async function loadProfile() {
 
     document.getElementById('seconds_balance').textContent = user.seconds_balance;
     document.getElementById('count_recognise').textContent = user.count_recognise;
+    document.getElementById('registered').textContent = user.created_at;
 
 
     if (user.plus_status) {
@@ -47,13 +48,10 @@ async function loadProfile() {
 
     } else {
         document.querySelectorAll('.plus_label').forEach(label => {
-            label.display.style = 'none';
+            label.style.display = 'none';
         })
 
     }
-
-
-    document.getElementById('registered').textContent = user.created_at;
 }
 
 loadProfile()

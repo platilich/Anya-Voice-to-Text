@@ -25,7 +25,8 @@ def me(request):
 
 
 
-    date = datetime.strftime(user.created_at, '%m/%d/%Y')
+
+    created_at = datetime.strftime(user.created_at, '%m/%d/%Y')
 
 
 
@@ -36,7 +37,7 @@ def me(request):
             'seconds_balance': user.seconds_balance,
             'count_recognise': user.count_recognise,
             'plus_status': user.plus_status,
-            'created_at': date
+            'created_at': created_at
         }
     })
 
