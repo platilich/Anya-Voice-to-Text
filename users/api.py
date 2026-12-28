@@ -1,6 +1,8 @@
 import os
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
+from datetime import datetime
+
 
 from .models import TelegramBotUser
 from .telegram_auth import validate_init_data
@@ -22,13 +24,19 @@ def me(request):
         return JsonResponse({'error': 'User not found'}, status=404)
 
 
+
+    date = datetime.strftime(user.created_at, '%m/%d/%Y')
+
+
+
     return JsonResponse({
         'user': {
             'name': user.name,
             'nickname': user.nickname,
             'seconds_balance': user.seconds_balance,
             'count_recognise': user.count_recognise,
-            'created_at': user.created_at
+            'plus_status': user.plus_status,
+            'created_at': date
         }
     })
 
@@ -44,7 +52,6 @@ def get_status_subscription(request):
         return JsonResponse({'error': "We couldn't check Telegram."}, status=401)
 
 
-    status_user = telegram_user['plus_status']
+    user = TelegramBotUser.objects.filter(user_id=telegram_user['id']).first()
 
-
-    return JsonResponse({'status': status_user})
+    return JsonResponse({'status': {'user': user.plus_status}})

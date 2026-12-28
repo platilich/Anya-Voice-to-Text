@@ -25,18 +25,35 @@ async function loadProfile() {
 
     const user = result.user
 
-    document.getElementById('name').textContent = user.name
-    document.getElementById('nickname').textContent = user.nickname
-    document.getElementById('seconds_balance').textContent = user.seconds_balance
-    document.getElementById('count_recognise').textContent = user.count_recognise
-    document.getElementById('registered').textContent = user.created_at
+    document.getElementById('name').textContent = user.name;
+
+    if (user.nickname) {
+        document.getElementById('nickname').textContent = '@' + user.nickname;
+    }
+
+    else {
+        document.querySelectorAll('.nickname_label').forEach(label => {
+            label.style.display = 'none';
+        })
+    }
 
 
+    document.getElementById('seconds_balance').textContent = user.seconds_balance;
+    document.getElementById('count_recognise').textContent = user.count_recognise;
 
 
+    if (user.plus_status) {
+        document.getElementById('plus_status').textContent = 'True';
+
+    } else {
+        document.querySelectorAll('.plus_label').forEach(label => {
+            label.display.style = 'none';
+        })
+
+    }
 
 
-
+    document.getElementById('registered').textContent = user.created_at;
 }
 
 loadProfile()

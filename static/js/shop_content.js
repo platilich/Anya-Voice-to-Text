@@ -19,9 +19,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         throw new Error(result.error || 'Error during loading profile');
     }
 
-    const user = result.status;
-
-    let user_have_subscribe = user.subsc;
+    let user_have_subscribe = result.status.user; // true or false, from db
 
 
     if (user_have_subscribe) {
@@ -33,6 +31,4 @@ document.addEventListener('DOMContentLoaded', async function() {
         issued_plus.style.display = 'none';
         suggestion_plus.style.display = 'block';
     }
-
-
 })
