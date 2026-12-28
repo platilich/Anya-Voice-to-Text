@@ -58,8 +58,8 @@ def download_external(url, height, loop, queue):
             }
 
 
-            percent = progress_info['percent']
-            rounded_percent = round(int(percent))
+            percent = progress_info['percent'].replace('%', '')
+            rounded_percent = round(float(percent))
             #eta = progress_info('eta')
 
 

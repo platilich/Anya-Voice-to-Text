@@ -23,6 +23,8 @@ function CleanStatusTabs() {
 }
 
 
+
+
 btn_profile.addEventListener('click', function() {
     home_block.style.display = 'block';
     shop_block.style.display = 'none';
