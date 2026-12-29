@@ -12,6 +12,7 @@ let windows = document.querySelectorAll('.content_block')
 let tabs = document.querySelectorAll('.tab');
 
 
+
 function CleanStatusTabs() {
     tabs.forEach(
         btn => btn.classList.remove('active')
@@ -32,6 +33,7 @@ btn_profile.addEventListener('click', function() {
 
     CleanStatusTabs();
     btn_profile.classList.add('active');
+
 
 
 })
