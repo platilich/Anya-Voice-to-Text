@@ -15,7 +15,6 @@ codes.forEach(function(code) {
 })
 
 
-
 tabes.forEach(function(tab) {
     tab.addEventListener('click', function() {
         haptic?.impactOccurred("medium");

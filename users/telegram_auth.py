@@ -3,10 +3,25 @@ import hmac
 import json
 import time
 from urllib.parse import parse_qsl
+from dotenv import load_dotenv
+from os import getenv
+from pathlib import Path
+import sys
 
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+
+
+load_dotenv(BASE_DIR / '.env')
 
 def validate_init_data(raw_data, bot_token):
+    token = getenv('TOKEN')
+
+    if bot_token != str(token):
+        return None
+
+
     if not raw_data or len(raw_data) > 10_000:
         return None
 

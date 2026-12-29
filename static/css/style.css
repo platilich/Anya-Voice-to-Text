@@ -104,6 +104,10 @@ p {
 }
 
 
+.block_label {
+    color: white;
+    display: none;
+}
 
 
 code {
