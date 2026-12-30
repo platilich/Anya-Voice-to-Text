@@ -16,8 +16,15 @@ async def download_file(bot, message, file_obj):
     # --- for voice messages use .ogg, for video notes mp4 ---
     temp_files = []
 
+    ext = 'ogg'
 
-    ext = 'ogg' if message.voice else 'mp4'
+    if message.video_note:
+        ext = 'mp4'
+
+    if message.audio:
+        ext = 'mp3'
+
+
     logger.info(f'downloading {ext} | {message.from_user.id}')
 
     try:

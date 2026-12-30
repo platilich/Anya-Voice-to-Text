@@ -1,11 +1,10 @@
 from aiogram import F, Router
-from aiogram.types import Message, FSInputFile, CallbackQuery
-
+from aiogram.types import Message, FSInputFile, CallbackQuery, LinkPreviewOptions
 
 from logger import logger
 from collections import defaultdict
 import asyncio
-
+import html
 
 from bot.middlewares.filters import check_user
 from bot.utils.download_vm import download_external
@@ -13,8 +12,9 @@ from bot.keyboards.download import create_keyboard_choice
 from bot.utils.cleanup import remove_temp_files
 from bot_content.services import get_text_message
 from bot_content.models.download import DownloadMediaContent
-
+from bot.services.recognition import recognize
 from users.models import user_dont_added_link_in_bio
+from bot.services.makePDF import make_text_in_html
 
 
 
@@ -52,7 +52,16 @@ async def text_handler(message: Message):
     keyboard = await create_keyboard_choice()
 
 
-    await message.answer(text='Ссылку поймала!\n\nВыбери качество ниже', reply_markup=keyboard)
+    await message.answer(
+        text=f'<a href="{url}">Link accepted\nselect the quality below 👇</a>',
+        parse_mode='HTML',
+        link_preview_options=LinkPreviewOptions(
+            is_disabled=False,
+            prefer_large_media=True,
+            show_above_text=False,
+        ),
+        reply_markup=keyboard
+    )
 
 
 
@@ -96,8 +105,21 @@ async def quality_selected(callback: CallbackQuery):
     height = callback.data.removeprefix("selection_").removesuffix("p")
 
 
+
+    if height == 'make_notes':
+        quality = 'mp3'
+
+    else:
+        quality = height
+
+
+
+
+
+
     logger.info(f'--- required url: {url} ---')
-    logger.info(f'--- required quality: {height} ---')
+    logger.info(f'--- required quality: {quality} ---')
+    logger.info(f'--- height: {height} ----')
 
 
     # --- sending a status of downloading ---
@@ -112,13 +134,18 @@ async def quality_selected(callback: CallbackQuery):
         loop = asyncio.get_running_loop()
         queue = asyncio.Queue()
 
-        download_task = asyncio.create_task(asyncio.to_thread(download_external, url, height, loop, queue))
+        download_task = asyncio.create_task(asyncio.to_thread(download_external, url, quality, loop, queue))
 
 
         while not download_task.done():
             try:
                 percent = await asyncio.wait_for(queue.get(), timeout=1)
-                await status.edit_text(f"<b>Downloading:</b> {percent}%", parse_mode='HTML')
+
+                try:
+                    await status.edit_text(f"<b>Downloading:</b> {percent}%", parse_mode='HTML')
+
+                except:
+                    pass
 
             except asyncio.TimeoutError:
                 pass
@@ -141,6 +168,23 @@ async def quality_selected(callback: CallbackQuery):
         # --- if audio, send like audio ---
         if height == 'mp3':
             await callback.message.answer_audio(FSInputFile(path))
+
+
+        if height == 'make_notes':
+            await status.edit_text(text='<b>Recognizing text within content</b>', parse_mode='HTML')
+            text = await recognize(user_id, path)
+
+            logger.info(text)
+
+            result = text[1]
+
+            await status.edit_text(text='<b>Generating an attractive HTML page</b>', parse_mode='HTML')
+            path = await make_text_in_html(result)
+
+
+            await status.edit_text(text='<b>Sending</b>', parse_mode='HTML')
+            await callback.message.answer_document(FSInputFile(path))
+
 
 
         # --- send like video ---
