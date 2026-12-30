@@ -1,22 +1,83 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import (
+    InlineKeyboardMarkup, InlineKeyboardButton,
+    RichMessageButton,
+    InputRichBlockParagraph, InputRichBlockButtons, InputRichMessage)
 
 
-async def create_keyboard_choice():
-    btn_240p = InlineKeyboardButton(text='240p', callback_data='selection_240p')
-    btn_360p = InlineKeyboardButton(text='360p', callback_data='selection_360p')
-    btn_480p = InlineKeyboardButton(text='480p', callback_data='selection_480p')
-    btn_720p = InlineKeyboardButton(text='720p', callback_data='selection_720p')
-    btn_4k = InlineKeyboardButton(text='4K', callback_data='selection_2160p')
-    btn_mp3 = InlineKeyboardButton(text='🎧 mp3', callback_data='selection_mp3')
-    btn_notes = InlineKeyboardButton(text='Make notes', callback_data='selection_make_notes')
+async def build_keyboard_rich():
+    btn_auto = RichMessageButton(
+        text='💡 Auto',
+        callback_data='selection_auto'
+    )
 
-    keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [btn_240p, btn_360p],
-            [btn_480p, btn_720p],
-            [btn_4k, btn_mp3],
-            [btn_notes]
+
+    btn_720 = RichMessageButton(
+        text='✨ 720p',
+        callback_data='selection_720p'
+
+    )
+
+    btn_1080 = RichMessageButton(
+        text='🚀 4K',
+        callback_data='selection_2160p'
+    )
+
+    btn_mp3 = RichMessageButton(
+        text='🎧 mp3',
+        callback_data='selection_mp3'
+    )
+
+
+    btn_notes = RichMessageButton(
+        text='📝 Make PDF',
+        callback_data='selection_make_notes'
+    )
+
+    rich_msg = InputRichMessage(
+        blocks=[
+            InputRichBlockParagraph(
+                text='Choice quality below 👇'
+            ),
+
+            InputRichBlockButtons(
+                buttons=[btn_auto],
+            ),
+
+            InputRichBlockButtons(
+                buttons=[btn_720, btn_1080]
+            ),
+
+            InputRichBlockButtons(
+                buttons=[btn_mp3, btn_notes]
+            )
+
         ]
     )
 
-    return keyboard
+
+    return rich_msg
+
+
+
+
+async def build_processing_keyboard(status):
+    btn_cancel = RichMessageButton(
+        text='✖️ Cancel',
+        style='danger',
+        callback_data='cancel'
+    )
+
+    rich_msg = InputRichMessage(
+        blocks=[
+            InputRichBlockParagraph(
+                text=status
+            ),
+
+            InputRichBlockButtons(
+                buttons=[btn_cancel]
+            )
+        ]
+    )
+
+
+    return rich_msg

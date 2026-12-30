@@ -16,12 +16,25 @@ def auto_config(height, progress):
     final_paths = []
 
     for_video = {
-        "format": f"bestvideo[height<={height}]+bestaudio/best[height<={height}]",
+        "format": (
+            f"bestvideo[height<={height}]+bestaudio/"
+            f"best[height<={height}]/"
+            "bestvideo+bestaudio/best"
+        ),
         "merge_output_format": "mp4",
         "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
         "restrictfilenames": True,
         "post_hooks": [lambda path: final_paths.append(path)],
-        "progress_hooks": [progress]
+        "progress_hooks": [progress],
+    }
+
+    for_video_auto = {
+        "format": "bestvideo*+bestaudio/best",
+        "merge_output_format": "mp4",
+        "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
+        "restrictfilenames": True,
+        "post_hooks": [lambda path: final_paths.append(path)],
+        "progress_hooks": [progress],
     }
 
     for_audio = {
@@ -36,8 +49,13 @@ def auto_config(height, progress):
         "progress_hooks": [progress]
     }
 
+
     if height == 'mp3':
         return for_audio
+
+
+    if height == 'auto':
+        return for_video_auto
 
 
     return for_video
@@ -77,6 +95,9 @@ def download_external(url, height, loop, queue):
 
             if height == "mp3":
                 filepath = Path(filepath).with_suffix(".mp3")
+
+
+
 
         logger.info(f'path: {filepath}')
 

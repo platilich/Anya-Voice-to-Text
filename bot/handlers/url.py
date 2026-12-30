@@ -1,19 +1,18 @@
 from aiogram import F, Router
-from aiogram.types import Message, FSInputFile, CallbackQuery, LinkPreviewOptions
+from aiogram.types import Message, FSInputFile, CallbackQuery
 
 from logger import logger
 from collections import defaultdict
 import asyncio
-import html
+
 
 from bot.middlewares.filters import check_user
 from bot.utils.download_vm import download_external
-from bot.keyboards.download import create_keyboard_choice
+from bot.keyboards.download import build_keyboard_rich
 from bot.utils.cleanup import remove_temp_files
 from bot_content.services import get_text_message
 from bot_content.models.download import DownloadMediaContent
 from bot.services.recognition import recognize
-from users.models import user_dont_added_link_in_bio
 from bot.services.makePDF import make_text_in_html
 
 
@@ -40,7 +39,6 @@ async def text_handler(message: Message):
     url = str(message.text)
 
 
-    pending_urls[user_id] = url
 
 
     if await check_user(message=message) == 'spammer':
@@ -49,19 +47,16 @@ async def text_handler(message: Message):
 
 
 
-    keyboard = await create_keyboard_choice()
+    async with user_locks[user_id]:
+        pending_urls[user_id] = url
 
 
-    await message.answer(
-        text=f'<a href="{url}">Link accepted\nselect the quality below 👇</a>',
-        parse_mode='HTML',
-        link_preview_options=LinkPreviewOptions(
-            is_disabled=False,
-            prefer_large_media=True,
-            show_above_text=False,
-        ),
-        reply_markup=keyboard
-    )
+        rich_msg = await build_keyboard_rich()
+
+
+        await message.answer_rich(
+            rich_message=rich_msg
+        )
 
 
 
@@ -71,30 +66,14 @@ async def text_handler(message: Message):
 async def quality_selected(callback: CallbackQuery):
     user_id = callback.from_user.id
 
-    user = await callback.bot.get_chat(chat_id=user_id)
-    logger.info(f'=== user data: {user} ===')
-    with open('file.txt', 'w+') as file:
-        file.write(str(user))
-        file.close()
-
-
-    bio = user.bio
-
     logger.info('got callback touch')
 
     await callback.answer()
 
 
-
-    if await user_dont_added_link_in_bio(user_id, bio):
-        await callback.answer('Please add your personal link to profile to continue recognising voice message')
-        return
-
-
     # --- getting texts ---
     data = await get_text_message(DownloadMediaContent)
 
-    downloading_text = data.downloading_content_text
     downloaded_content_text = data.downloaded_content_text
     quality_is_not_available_text = data.quality_is_not_available
     something_went_wrong_text = data.error_text
@@ -115,8 +94,6 @@ async def quality_selected(callback: CallbackQuery):
 
 
 
-
-
     logger.info(f'--- required url: {url} ---')
     logger.info(f'--- required quality: {quality} ---')
     logger.info(f'--- height: {height} ----')
@@ -124,10 +101,19 @@ async def quality_selected(callback: CallbackQuery):
 
     # --- sending a status of downloading ---
     await callback.message.delete() # --- removing the quality selection ---
-    status = await callback.message.answer(downloading_text, parse_mode='HTML')
+
+
+    if height == 'make_notes':
+        status = await callback.message.answer('🔄 Downloading video 0%\n\n⏹️ Recognizing text within content\n\n⏹️ Generating an attractive HTML page\n\n⏹️ Sending to user\n\n⏹️ Ready')
+
+
+    else:
+        status = await callback.message.answer('🔄 Downloading video 0%\n\n⏹️ Sending to user\n\n⏹️ Ready')
+
 
 
     path = None
+    percent_downloading = 0
 
     try:
         # --- we send the download in a separate stream ---
@@ -141,11 +127,22 @@ async def quality_selected(callback: CallbackQuery):
             try:
                 percent = await asyncio.wait_for(queue.get(), timeout=1)
 
-                try:
-                    await status.edit_text(f"<b>Downloading:</b> {percent}%", parse_mode='HTML')
+                if percent_downloading != percent:
+                    try:
+                        percent_downloading = percent
 
-                except:
-                    pass
+                        if height == 'make_notes':
+                            await status.edit_text(f'🔄 Downloading video {percent}%\n\n⏹️ Recognizing text within content\n\n⏹️ Generating an attractive HTML page\n\n⏹️ Sending to user\n\n⏹️ Ready')
+
+
+                        else:
+                            await status.edit_text(f'🔄 Downloading video {percent}%\n\n⏹️ Sending to user\n\n⏹️ Ready')
+
+
+
+                    except Exception as e:
+                        logger.info(f'with user: {user_id} , error when attempting to edit a message: {e}')
+
 
             except asyncio.TimeoutError:
                 pass
@@ -167,29 +164,48 @@ async def quality_selected(callback: CallbackQuery):
 
         # --- if audio, send like audio ---
         if height == 'mp3':
+            await status.edit_text(f'✅ Downloading video 100%\n\n🔄 Sending to user\n\n✅ Ready')
+
             await callback.message.answer_audio(FSInputFile(path))
+
+            status = await status.edit_text('✅ Downloading video 100%\n\n✅ Sending to user\n\n✅ Ready')
+            await status.delete()
+            return
 
 
         if height == 'make_notes':
-            await status.edit_text(text='<b>Recognizing text within content</b>', parse_mode='HTML')
+            await status.edit_text(text='✅ Downloading video 100%\n\n🔄 Recognizing text within content\n\n⏹️ Generating an attractive HTML page\n\n⏹️ Sending to user\n\n⏹️ Ready')
             text = await recognize(user_id, path)
 
-            logger.info(text)
 
             result = text[1]
 
-            await status.edit_text(text='<b>Generating an attractive HTML page</b>', parse_mode='HTML')
+
+
+            # === generating HTML page ===
+
+            # --- updating status label ---
+            await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n🔄 Generating an attractive HTML page\n\n⏹️ Sending to user\n\n⏹️ Ready')
+
+            # --- processing ---
             path = await make_text_in_html(result)
 
+            # --- updating status label ---
+            await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n✅ Generating an attractive HTML page\n\n🔄 Sending to user\n\n⏹️ Ready')
 
-            await status.edit_text(text='<b>Sending</b>', parse_mode='HTML')
+
             await callback.message.answer_document(FSInputFile(path))
+
+            await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n✅ Generating an attractive HTML page\n\n✅Sending to user\n\n✅ Ready')
+            await status.delete()
+            return
+
 
 
 
         # --- send like video ---
-        else:
-            response = downloaded_content_text.replace('{height}', height)
+        if height == '2160' or height == '720' or height == 'auto':
+            response = f'❤️ Quality {video_height}p'
 
             await callback.message.answer_video(
                 FSInputFile(path),
@@ -199,9 +215,9 @@ async def quality_selected(callback: CallbackQuery):
                 parse_mode='HTML')
 
 
+        await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n✅ Generating an attractive HTML page\n\n✅ Sending to user\n\n✅ Ready')
 
         await status.delete()
-
 
 
     except Exception as e:
