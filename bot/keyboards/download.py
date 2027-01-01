@@ -56,28 +56,3 @@ async def build_keyboard_rich():
 
 
     return rich_msg
-
-
-
-
-async def build_processing_keyboard(status):
-    btn_cancel = RichMessageButton(
-        text='✖️ Cancel',
-        style='danger',
-        callback_data='cancel'
-    )
-
-    rich_msg = InputRichMessage(
-        blocks=[
-            InputRichBlockParagraph(
-                text=status
-            ),
-
-            InputRichBlockButtons(
-                buttons=[btn_cancel]
-            )
-        ]
-    )
-
-
-    return rich_msg

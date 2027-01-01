@@ -1,4 +1,4 @@
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, InputRichBlockButtons, InputRichBlockParagraph, InputRichMessage
 from aiogram import Router, F
 from logger import logger
 from users.models import set_language_code
@@ -29,13 +29,22 @@ async def callback_lang_code(callback: CallbackQuery):
     response = txt.replace('{name}', name)
 
 
-    await callback.message.edit_caption(
-        caption=response,
-        parse_mode='HTML'
+
+
+
+
+    msg = InputRichMessage(
+        blocks=[
+            InputRichBlockParagraph(
+                text='Ready'
+            )
+        ]
     )
 
 
-    texts = await get_text_message(StartContent)
-    response = getattr(texts, f'lang_changed_{lang_code}')
 
-    await callback.answer(response)
+
+    await callback.message.edit_text(
+        rich_message=msg,
+        parse_mode='HTML'
+    )

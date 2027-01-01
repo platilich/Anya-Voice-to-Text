@@ -47,26 +47,16 @@ async def cmd_start(message: Message, command: CommandObject):
 
     logger.info(f'=== user_id: {user_id}. lang code: {lang_code} ===')
 
-    keyboard = await build_choice_lang_keyboard()
 
-
+    keyboard = await build_choice_lang_keyboard(name)
 
 
     if status_user == 'new_user_via_ref_link':
         logger.info('user is new and from ref link!')
 
 
-        # --- getting a text from bd and replacing name to real name ---
-        response = texts.start_text_invited_user.replace('{name}', html.escape(name))
-
-
         try:
-            await message.answer_photo(
-                photo=image,
-                caption=response,
-                parse_mode='HTML',
-                reply_markup=keyboard
-            )
+            await message.answer_rich(keyboard, parse_mode='HTML')
 
 
         except Exception as e:
@@ -113,9 +103,4 @@ async def cmd_start(message: Message, command: CommandObject):
 
     logger.info('sending a message to user...')
 
-    await message.answer_photo(
-        caption=response,
-        photo=image,
-        parse_mode='HTML',
-        reply_markup=keyboard
-    )
+    await message.answer_rich(keyboard, parse_mode='HTML')
