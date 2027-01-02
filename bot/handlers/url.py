@@ -13,12 +13,14 @@ from bot_content.services import get_text_message
 from bot_content.models.download import DownloadMediaContent
 from bot.services.recognition import recognize
 from bot.services.makePDF import make_text_in_html
-from update_data_user import update_user
-from yt_dlp import list_extractors, gen_extractors
+from yt_dlp import gen_extractors, YoutubeDL
+
+
 
 router = Router(name='url')
 pending_urls = {}
 user_locks = defaultdict(asyncio.Lock)
+
 
 
 
@@ -31,10 +33,37 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
 
 
 
-async def is_url_supported(url: str) -> bool:
+async def is_explicitly_supported(url: str) -> bool:
     extractors = gen_extractors()
 
-    return any(ie.suitable(url) for ie in extractors)
+    return any(ie.IE_NAME != "generic" and ie.suitable(url) for ie in extractors)
+
+
+
+def url_not_have_media(url: str) -> bool:
+    YDL_OPTS = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "extract_flat": "in_playlist",
+    }
+
+    try:
+        with YoutubeDL(YDL_OPTS) as ydl:
+            info = ydl.extract_info(url, download=False)
+
+    except Exception:
+        return False
+
+    if not info or info.get("_type") in ("playlist", "multi_video"):
+        return False
+
+    extractor = info.get("extractor_key") or info.get("extractor")
+    if extractor == "Generic":
+        return False
+
+    return True
+
 
 @router.message(F.text.startswith('https://'))
 async def text_handler(message: Message):
@@ -45,9 +74,13 @@ async def text_handler(message: Message):
 
 
 
-
-    if await is_url_supported(url):
+    if not await is_explicitly_supported(url):
         await message.answer('Мы не поддерживаем скачивания с этого сайта')
+        return
+
+
+    if url_not_have_media(url):
+        await message.answer('Медиа по этой ссылке не доступна')
         return
 
 
