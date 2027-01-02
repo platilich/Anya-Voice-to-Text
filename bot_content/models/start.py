@@ -5,16 +5,26 @@ from django.db import models
 class StartContent(SingletonModel):
     image = models.ImageField(upload_to='added/', default='default/instruction.jpeg', verbose_name='The image appears when using the /start command')
 
+
     start_text = models.TextField(
         default=(
             "👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n"
-            "🔊 Voice messages and 📽️ videos, turned into text.\n\n"
-            "✨ Send one my way!"
+            "📥 Download YouTube videos in different formats, save them as MP3, "
+            "or get a summary of a video.\n\n"
+            "✨ Send me a video link to get started!"
         ),
-
-        verbose_name='Start Message Text'
+        verbose_name='Welcome Message'
     )
 
+    start_text_new = models.TextField(
+        default=(
+            "👋 Hi, <b>{name}</b>! I’m <b>Anya</b> 😊\n\n"
+            "📥 Download YouTube videos in different formats, save them as MP3, "
+            "or get a summary of a video.\n\n"
+            "✨ Send me a video link to get started!"
+        ),
+        verbose_name='Welcome Message for New Users'
+    )
 
     start_text_invited_user = models.TextField(
         default=(

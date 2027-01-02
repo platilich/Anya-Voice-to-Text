@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 
 
-async def make_text_in_html(text: str):
+async def make_text_in_html(user_id, text: str):
     key = await get_api_key()
     selected_model = await get_selected_models('text')
 
@@ -37,7 +37,7 @@ async def make_text_in_html(text: str):
 
     result = str(response.text)
 
-    with open('file.html', 'w+') as file:
+    with open(f'{user_id}.html', 'w+') as file:
         file.write(result)
 
-    return 'file.html'
+    return f'{user_id}.html'

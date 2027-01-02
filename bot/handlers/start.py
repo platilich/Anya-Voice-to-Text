@@ -3,17 +3,15 @@ from aiogram.filters import Command, CommandObject
 from aiogram.types import Message
 import html
 
-
 from bot_content.models.start import StartContent
 from bot_content.models.reference import TextsReferenceLinks
 from bot_content.services import get_text_message, get_image_message
 
 
-from bot.middlewares.filters import check_user
 from bot.keyboards.langauge import build_choice_lang_keyboard
 from bot.logger import logger
 from users.models import get_language_code
-
+from update_data_user import update_user
 
 router = Router(name='start')
 
@@ -28,13 +26,7 @@ async def cmd_start(message: Message, command: CommandObject):
     owner_url_user_id = command.args
 
 
-    status_user = await check_user(message=message, owner_url_user_id=owner_url_user_id)
-
-    if status_user == 'spammer':
-        logger.info(f'user {user_id} is spammer, ignore)')
-        return
-
-
+    status_user = await update_user(message=message, owner_url_user_id=owner_url_user_id)
 
     logger.info(f'--- USER STATUS: {status_user}')
 

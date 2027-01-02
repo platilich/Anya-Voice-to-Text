@@ -21,6 +21,7 @@ def auto_config(height, progress):
             f"best[height<={height}]/"
             "bestvideo+bestaudio/best"
         ),
+        'cookiefile': 'cookiefile.txt',
         "merge_output_format": "mp4",
         "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
         "restrictfilenames": True,
@@ -30,6 +31,7 @@ def auto_config(height, progress):
 
     for_video_auto = {
         "format": "bestvideo*+bestaudio/best",
+        'cookiefile': 'cookiefile.txt',
         "merge_output_format": "mp4",
         "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
         "restrictfilenames": True,
@@ -39,6 +41,7 @@ def auto_config(height, progress):
 
     for_audio = {
         "format": "bestaudio/best",
+        'cookiefile': 'cookiefile.txt',
         "outtmpl": os.path.join(BASE_DIR / TEMP_DIR, "%(title).50s.%(ext)s"),
         "restrictfilenames": True,
         "postprocessors": [{

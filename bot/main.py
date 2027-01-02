@@ -29,7 +29,7 @@ from bot.handlers import register_all_handlers
 from bot.logger import logger
 from transcription.models import no_api_keys
 from broadcast_manage.models import get_time_broadcast, broadcast_not_work
-
+from middleware import FloodGuard
 
 
 
@@ -84,6 +84,10 @@ async def main():
 
     bot = Bot(token=token, session=session)
     dp = Dispatcher()
+
+
+    dp.message.middleware(FloodGuard(delay=1))
+    dp.callback_query.middleware(FloodGuard(delay=0.5))
 
 
     logger.info('bot started')

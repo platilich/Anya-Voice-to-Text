@@ -4,6 +4,7 @@ from bot.logger import logger
 from google.genai import errors
 
 
+
 async def recognize(user_id, path: str) :
     # --- getting api keys, if the user has keys, we use their keys; if not, we use our main key ---
     if await user_have_key(user_id):

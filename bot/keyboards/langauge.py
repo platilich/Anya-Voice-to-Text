@@ -1,8 +1,18 @@
 from aiogram.types import RichMessageButton, InputRichMessage, InputRichBlockParagraph, InputRichBlockButtons
+import html
+
+from bot_content.services import get_text_message
+from bot_content.models.start import StartContent
 
 
 
-async def build_choice_lang_keyboard(name):
+async def build_choice_lang_keyboard(name, lang_code):
+    texts = await get_text_message(StartContent)
+
+    response = getattr(texts, f'start_text_new_{lang_code}')
+    response = response.replace('{name}', html.escape(name))
+
+
     btn_ru = RichMessageButton(
         text='🇷🇺 Продолжить на русском',
         callback_data='set_ru'
@@ -22,8 +32,7 @@ async def build_choice_lang_keyboard(name):
     rich_message = InputRichMessage(
         blocks=[
             InputRichBlockParagraph(
-                text=f'Hi, {name}!\nThis is a bot for downloading videos from various websites, '
-                     f'as well as creating summaries in a single click from a video or a link to a post.'
+                text=response.replace('{name}', html.escape(name))
             ),
 
             InputRichBlockButtons(

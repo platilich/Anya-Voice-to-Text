@@ -1,7 +1,4 @@
-from aiogram.types import (
-    InlineKeyboardMarkup, InlineKeyboardButton,
-    RichMessageButton,
-    InputRichBlockParagraph, InputRichBlockButtons, InputRichMessage)
+from aiogram.types import RichMessageButton, InputRichBlockParagraph, InputRichBlockButtons, InputRichMessage
 
 
 async def build_keyboard_rich():

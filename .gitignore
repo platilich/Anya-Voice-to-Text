@@ -17,4 +17,5 @@ bot/.DB_Store
 to_do.txt
 .dockerignore
 temp
+cookiefile.txt
 

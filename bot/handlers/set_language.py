@@ -1,8 +1,8 @@
-from aiogram.types import CallbackQuery, InputRichBlockButtons, InputRichBlockParagraph, InputRichMessage
+import html
+from aiogram.types import CallbackQuery, InputRichBlockParagraph, InputRichMessage
 from aiogram import Router, F
 from logger import logger
 from users.models import set_language_code
-
 from bot_content.models.start import StartContent
 from bot_content.services import get_text_message
 
@@ -26,22 +26,16 @@ async def callback_lang_code(callback: CallbackQuery):
 
     texts = await get_text_message(StartContent)
     txt = getattr(texts, f'start_text_{lang_code}')
-    response = txt.replace('{name}', name)
-
-
-
-
+    response = txt.replace('{name}', html.escape(name))
 
 
     msg = InputRichMessage(
         blocks=[
             InputRichBlockParagraph(
-                text='Ready'
+                text=response
             )
         ]
     )
-
-
 
 
     await callback.message.edit_text(

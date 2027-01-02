@@ -18,7 +18,7 @@ class NativeSingleModel(TranslationAdmin, SingletonModelAdmin):
 
 @register(StartContent)
 class StartContentTranslationOption(TranslationOptions):
-    fields = ('start_text', 'start_text_invited_user', 'lang_changed')
+    fields = ('start_text', 'start_text_new', 'start_text_invited_user', 'lang_changed')
 
 
 @register(DownloadMediaContent)

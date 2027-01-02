@@ -6,7 +6,6 @@ from collections import defaultdict
 import asyncio
 
 
-from bot.middlewares.filters import check_user
 from bot.utils.download_vm import download_external
 from bot.keyboards.download import build_keyboard_rich
 from bot.utils.cleanup import remove_temp_files
@@ -14,8 +13,8 @@ from bot_content.services import get_text_message
 from bot_content.models.download import DownloadMediaContent
 from bot.services.recognition import recognize
 from bot.services.makePDF import make_text_in_html
-
-
+from update_data_user import update_user
+from yt_dlp import list_extractors, gen_extractors
 
 router = Router(name='url')
 pending_urls = {}
@@ -31,6 +30,12 @@ async def get_user_lock(user_id: int) -> asyncio.Lock:
 
 
 
+
+async def is_url_supported(url: str) -> bool:
+    extractors = gen_extractors()
+
+    return any(ie.suitable(url) for ie in extractors)
+
 @router.message(F.text.startswith('https://'))
 async def text_handler(message: Message):
     logger.info('received url')
@@ -41,10 +46,9 @@ async def text_handler(message: Message):
 
 
 
-    if await check_user(message=message) == 'spammer':
-        logger.info(f'the user has been marked as spam: {user_id}. Handler text (startswitch https)')
+    if await is_url_supported(url):
+        await message.answer('Мы не поддерживаем скачивания с этого сайта')
         return
-
 
 
     async with user_locks[user_id]:
@@ -188,7 +192,7 @@ async def quality_selected(callback: CallbackQuery):
             await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n🔄 Generating an attractive HTML page\n\n⏹️ Sending to user\n\n⏹️ Ready')
 
             # --- processing ---
-            path = await make_text_in_html(result)
+            path = await make_text_in_html(user_id, result)
 
             # --- updating status label ---
             await status.edit_text('✅ Downloading video 100%\n\n✅ Recognizing text within content\n\n✅ Generating an attractive HTML page\n\n🔄 Sending to user\n\n⏹️ Ready')
